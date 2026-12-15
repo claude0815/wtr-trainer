@@ -1,0 +1,342 @@
+# Phase 2 – FORMULAPR. Format: SPEC 9.1.
+# verified: handbuch = Tastenfolge und Ergebnis aus dem Handbuch (Text oder Abbildung),
+#           geraet   = am echten Gerät geprüft, offen = vorläufig (Prüfliste B in docs/OPEN_QUESTIONS.md).
+
+# --- Potenzen, Wurzeln, Kehrwerte (Handbuch, Abschnitt „Potenzen, Wurzeln und Kehrwerte“) ---
+
+- id: TF-301
+  title: x² und Potenz mit Ausdruck im Exponenten
+  keys: ["5", x2, add, "4", pow, "2", add, "1", right, enter]
+  expect:
+    result: "89"
+  verified: handbuch
+
+- id: TF-302
+  title: Negative Potenz ergibt einen Bruch
+  keys: ["1", "0", pow, neg, "2", enter]
+  expect:
+    result: "1/100"
+  verified: handbuch
+
+- id: TF-303
+  title: Quadratwurzel
+  keys: [2nd, x2, "4", "9", enter]
+  expect:
+    result: "7"
+  verified: handbuch
+
+- id: TF-304
+  title: Quadratwurzel aus Summe von Potenzen
+  keys: [2nd, x2, "3", x2, add, "2", pow, "4", enter]
+  expect:
+    result: "5"
+  verified: handbuch
+
+- id: TF-305
+  title: n-te Wurzel, vorher eingegebene Zahl wird Wurzelexponent
+  keys: ["6", 2nd, pow, "6", "4", enter]
+  expect:
+    result: "2"
+    screen: ["6√(64)         2"]
+  verified: handbuch
+
+- id: TF-306
+  title: Kehrwert von ans
+  keys: ["3", enter, 2nd, frac, enter]
+  expect:
+    result: "1/3"
+    screen: ["3              3", "1/ans        1/3"]
+  verified: handbuch
+
+- id: TF-307
+  title: x² zweimal wird von links nach rechts ausgewertet
+  keys: ["3", x2, x2, enter]
+  expect:
+    result: "81"
+  verified: handbuch
+
+- id: TF-308
+  title: Negation nach der Potenz
+  keys: [neg, "3", x2, enter]
+  expect:
+    result: "⁻9"
+  verified: handbuch
+
+- id: TF-309
+  title: Negative Zahl in Klammern quadriert
+  keys: [lparen, neg, "3", rparen, x2, enter]
+  expect:
+    result: "9"
+  verified: handbuch
+
+# --- Brüche (Handbuch, Abschnitt „Brüche“) -----------------------------------
+
+- id: TF-310
+  title: Dezimalzahlen im Bruch ergeben ein Dezimalergebnis
+  keys: [frac, "1", dot, "2", add, "1", dot, "3", down, "4", enter]
+  expect:
+    result: "0.625"
+  verified: handbuch
+
+- id: TF-311
+  title: ▼ springt aus der Wurzel im Zähler in den Nenner
+  keys: [frac, neg, "5", add, 2nd, x2, "5", x2, sub, "4", lparen, "1", rparen, lparen, "6", rparen, down, "2", lparen, "1", rparen, enter]
+  expect:
+    result: "⁻2"
+  verified: handbuch
+
+- id: TF-312
+  title: CLASSIC-Bruch mit Klammern, Ergebnis mit dickem Bruchstrich
+  keys: [mode, down, down, down, down, right, enter, clear, lparen, "2", x2, sub, "1", rparen, frac, lparen, "2", x2, add, "1", rparen, enter]
+  expect:
+    result: "3⁄5"
+    screen: ["(2²−1)⁄(2²+1)", "             3⁄5"]
+  verified: handbuch
+
+- id: TF-313
+  title: Bruch aus EE-Zahlen bleibt exakt (SCI)
+  keys: [mode, down, right, enter, clear, frac, "5", ee, "3", down, "2", ee, "4", enter]
+  expect:
+    result: "1/4"
+  verified: handbuch
+
+- id: TF-314
+  title: f◄►d am Zeilenanfang ergibt ans▸f◂▸d
+  setup: keep
+  keys: [2nd, toggle, enter]
+  expect:
+    result: "2.5ᴇ⁻1"
+    screen: ["(5ᴇ3)/(2ᴇ4)  1/4", "ans▸f◂▸d  2.5ᴇ⁻1"]
+  verified: handbuch
+
+# --- Umschalten ◄►≈ (Handbuch, Abschnitt „Umwandeln von Ergebnissen“) --------
+
+- id: TF-320
+  title: Bruch → Dezimal mit eigenem Verlaufseintrag
+  keys: ["3", frac, "4", right, enter, toggle]
+  expect:
+    result: "0.75"
+    screen: ["3/4          3/4", "3/4◂▸        0.75"]
+  verified: geraet
+
+- id: TF-321
+  title: Zweites ◄►≈ bewirkt nichts
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "0.75"
+    screen: ["3/4          3/4", "3/4◂▸        0.75"]
+  verified: geraet
+
+- id: TF-322
+  title: Division mit ÷ – ◄►≈ zeigt den Bruch
+  keys: ["1", div, "3", enter, toggle]
+  expect:
+    result: "1/3"
+  verified: geraet
+
+- id: TF-323
+  title: Wurzelterm exakt und als Näherung
+  keys: [2nd, x2, "8", enter]
+  expect:
+    result: "2√(2)"
+  verified: geraet
+
+- id: TF-324
+  title: Wurzelterm umgeschaltet
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "2.828427125"
+  verified: offen
+
+- id: TF-325
+  title: Ganzzahliges Ergebnis lässt sich nicht umschalten
+  keys: ["5", enter, toggle]
+  expect:
+    screen: ["5              5", ""]
+  verified: offen
+
+# --- Fehler (Handbuch, „Fehler und Meldungen“: Domain) --------------------------
+
+- id: TF-330
+  title: Wurzel aus negativer Zahl
+  keys: [2nd, x2, neg, "4", enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-331
+  title: 0 hoch 0
+  keys: ["0", pow, "0", enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-332
+  title: Gerade Wurzel aus negativer Zahl
+  keys: ["2", 2nd, pow, neg, "8", enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-333
+  title: Ungerade Wurzel aus negativer Zahl
+  keys: ["3", 2nd, pow, neg, "8", enter]
+  expect:
+    result: "⁻2"
+  verified: handbuch
+
+- id: TF-334
+  title: Leerer Platzhalter ist ein Syntaxfehler
+  keys: [frac, "1", enter]
+  expect:
+    error: Syntax
+  verified: offen
+
+# --- Bearbeiten in Vorlagen (vorläufig, Prüfliste B5–B11) ---------------------
+
+- id: TF-340
+  title: Zahl vor n/d wird Zähler
+  keys: ["2", add, "3", frac, "4", enter]
+  expect:
+    result: "11/4"
+  verified: geraet
+
+- id: TF-341
+  title: ► im Zähler wechselt in den Nenner
+  keys: [frac, "1", right, "2", enter]
+  expect:
+    result: "1/2"
+  verified: geraet
+
+- id: TF-342
+  title: ► am Ende des Exponenten verlässt die Potenz
+  keys: ["2", pow, "3", right, "4", enter]
+  expect:
+    result: "32"
+  verified: handbuch
+  note: Handbuch – ► verlässt den Exponenten; danach implizite Multiplikation 2³·4.
+
+- id: TF-343
+  title: Höchstens 4 Ebenen
+  keys: [frac, frac, frac, frac, frac, "1"]
+  expect:
+    screen: ["1/□/□/□/□"]
+  verified: geraet
+
+- id: TF-344
+  title: x² am Zeilenanfang quadriert ans
+  keys: ["5", enter, x2, enter]
+  expect:
+    result: "25"
+  verified: geraet
+
+- id: TF-345
+  title: x□ am Zeilenanfang nimmt ans als Basis
+  keys: ["2", enter, pow, "3", enter]
+  expect:
+    result: "8"
+  verified: offen
+
+- id: TF-346
+  title: delete im leeren Nenner löst den Bruch auf, der Zähler bleibt
+  keys: [frac, "1", down, delete]
+  expect:
+    screen: ["1"]
+    cursor: 1
+  verified: geraet
+  note: Gerät (Sitzung E) – mit `[n/d] 1 ▼ 2 ► [delete] [delete]` geprüft.
+
+- id: TF-347
+  title: delete in einer leeren Vorlage entfernt sie
+  keys: ["7", add, frac, delete]
+  expect:
+    screen: ["7+"]
+  verified: offen
+
+# --- Sitzung B am Gerät (Antworten der Lehrkraft) -----------------------------
+
+- id: TF-350
+  title: ÷ zusammen mit Bruchvorlage ergibt einen Bruch
+  keys: ["1", div, "4", add, "1", frac, "2", enter]
+  expect:
+    result: "3/4"
+  verified: geraet
+
+- id: TF-351
+  title: Potenz mit negativem Exponenten ergibt einen Bruch
+  keys: ["2", pow, neg, "1", enter]
+  expect:
+    result: "1/2"
+  verified: geraet
+
+- id: TF-352
+  title: Nenner bis 1000 als Bruch
+  keys: ["1", frac, "1", "0", "0", "0", enter]
+  expect:
+    result: "1/1000"
+  verified: geraet
+
+- id: TF-353
+  title: Nenner über 1000 dezimal
+  keys: ["1", frac, "1", "0", "0", "1", enter]
+  expect:
+    result: "0.000999001"
+  verified: geraet
+
+- id: TF-354
+  title: 2999/3 als Bruch
+  keys: ["2", "9", "9", "9", frac, "3", enter]
+  expect:
+    result: "2999/3"
+  verified: geraet
+
+- id: TF-354b
+  title: 1001/3 als Bruch
+  keys: ["1", "0", "0", "1", frac, "3", enter]
+  expect:
+    result: "1001/3"
+  verified: geraet
+
+- id: TF-354c
+  title: 1999/2 als Bruch
+  keys: ["1", "9", "9", "9", frac, "2", enter]
+  expect:
+    result: "1999/2"
+  verified: geraet
+
+- id: TF-355
+  title: 3001/3 dezimal (Betrag über 1000)
+  keys: ["3", "0", "0", "1", frac, "3", enter]
+  expect:
+    result: "1000.333333"
+  verified: geraet
+
+- id: TF-355b
+  title: 2001/2 dezimal
+  keys: ["2", "0", "0", "1", frac, "2", enter]
+  expect:
+    result: "1000.5"
+  verified: geraet
+
+- id: TF-355c
+  title: 99999/7 dezimal
+  keys: ["9", "9", "9", "9", "9", frac, "7", enter]
+  expect:
+    result: "14285.57143"
+  verified: geraet
+
+- id: TF-356
+  title: f◄►d wandelt eine Dezimalzahl in den Bruch
+  keys: ["0", dot, "7", "5", enter, 2nd, toggle, enter]
+  expect:
+    result: "3/4"
+  verified: geraet
+
+- id: TF-357
+  title: Kehrwert nach einer Zahl – die Zahl wird Nenner
+  keys: ["7", "7", 2nd, frac, enter]
+  expect:
+    result: "1/77"
+  verified: geraet

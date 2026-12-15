@@ -1,0 +1,501 @@
+# Phase 4 – Werkzeuge. Format: SPEC 9.1.
+# verified: handbuch = Tastenfolge und Ergebnis aus dem Handbuch (Text oder Abbildung),
+#           geraet   = am echten Gerät geprüft, offen = vorläufig (Prüfliste D in docs/OPEN_QUESTIONS.md).
+# Bildschirmzeilen des Dateneditors: drei Spalten mit „|“ getrennt, dann die Bearbeitungszeile.
+
+# --- Univariate Statistik (Handbuch, „Beispiel für univariate Statistik“) ---
+
+- id: TF-501
+  title: Alle Listen löschen
+  phase: 4
+  keys: [data, data, down, down, down, enter]
+  expect:
+    view: data
+    screen: ["------- |------- |-------", "", "", "", "L1(1)="]
+  verified: handbuch
+
+- id: TF-502
+  title: Daten 45, 55, 55, 55 eingeben
+  phase: 4
+  setup: keep
+  keys: ["4", "5", down, "5", "5", down, "5", "5", down, "5", "5", enter]
+  expect:
+    screen: ["55", "55", "55", "-------", "L1(5)="]
+  verified: handbuch
+
+- id: TF-503
+  title: STAT-Menü
+  phase: 4
+  setup: keep
+  keys: [2nd, mode, 2nd, data]
+  expect:
+    view: menu
+    screen: [STAT DISTR, "1:StatVars", "2:1-VAR STATS", "3:2-VAR STATS"]
+  verified: handbuch
+
+- id: TF-504
+  title: 1-VAR STATS mit DATA L1 und FREQ ONE
+  phase: 4
+  setup: keep
+  keys: ["2"]
+  expect:
+    view: form
+    screen: ["1-VAR STATS    ↑", "DATA: L1 L2 L3", "FREQ: ONE L1 L2 L3", "            CALC"]
+  verified: handbuch
+
+- id: TF-505
+  title: Ergebnisse n, Σx, Σx²
+  phase: 4
+  setup: keep
+  keys: [down, down, enter]
+  expect:
+    view: statResults
+    screen: ["1-Var:L1,1", "1:n=4", "2:Σx=210", "3:Σx²=11100"]
+  verified: geraet
+  note: Gerät (Sitzung D) – keine weiteren Einträge nach Σx².
+
+- id: TF-506
+  title: Σx in den Hauptbildschirm einfügen
+  phase: 4
+  setup: keep
+  keys: ["2"]
+  expect:
+    view: home
+    screen: ["Σx"]
+  verified: handbuch
+
+- id: TF-507
+  title: Mittelwert Σx/n über StatVars
+  phase: 4
+  setup: keep
+  keys: [div, 2nd, data, "1", "1", enter]
+  expect:
+    result: "52.5"
+    screen: ["Σx/n        52.5"]
+  verified: handbuch
+
+- id: TF-508
+  title: StatVars vor einer Berechnung
+  phase: 4
+  keys: [2nd, data, "1"]
+  expect:
+    error: Calculate 1-Var or 2-Var Stat
+  verified: handbuch
+  note: Text laut Fehlertabelle; Darstellung am Gerät offen.
+
+# --- Binomialpdf mit Liste (Handbuch, „Binomialpdf-Verteilungsbeispiel“) ---
+
+- id: TF-510
+  title: x-Werte 3, 6, 9 in L1
+  phase: 4
+  keys: [data, data, down, down, down, enter, "3", down, "6", down, "9", enter]
+  expect:
+    screen: ["3       |------- |-------", "6", "9", "-------", "L1(4)="]
+  verified: handbuch
+
+- id: TF-511
+  title: DISTR-Menü
+  phase: 4
+  setup: keep
+  keys: [2nd, mode, 2nd, data, right, down]
+  expect:
+    screen: [STAT DISTR, "1:Normalcdf", "2:Binomialpdf", "3↓Binomialcdf"]
+  verified: handbuch
+
+- id: TF-512
+  title: Binomialpdf, Auswahl LIST
+  phase: 4
+  setup: keep
+  keys: [enter, right]
+  expect:
+    view: form
+    screen: ["Binomialpdf    ↑", "x: SINGLE LIST ALL"]
+  verified: handbuch
+
+- id: TF-513
+  title: Versuche und Wahrscheinlichkeit
+  phase: 4
+  setup: keep
+  keys: [enter, "2", "0", down, "0", dot, "6"]
+  expect:
+    screen: ["Binomialpdf LIST↑", "x: SINGLE LIST ALL", "TRIALS=n=20", "P(SUCCESS)=0.6 ↓"]
+  verified: handbuch
+
+- id: TF-514
+  title: Listen wählen und CALC
+  phase: 4
+  setup: keep
+  keys: [enter, down, down]
+  expect:
+    screen: ["Binomialpdf LIST↑", "xLIST: L1 L2 L3", "SAVE TO: L1 L2 L3", "            CALC"]
+  verified: handbuch
+
+- id: TF-515
+  title: Ergebnisse in L2
+  phase: 4
+  setup: keep
+  keys: [enter]
+  expect:
+    view: data
+    screen: ["3       |4.230ᴇ⁻5|-------", "6       |0.004854", "9       |0.070995", "------- |-------", "L1(1)=3"]
+  verified: handbuch
+  note: Handbuch-Abbildung „4.230E-5“; die App schreibt ᴇ und ⁻ wie im Hauptbildschirm.
+
+- id: TF-516
+  title: SUM LIST von L2
+  phase: 4
+  setup: keep
+  keys: [data, left, "4", right, enter]
+  expect:
+    view: form
+    screen: ["SUM LIST       ↑", "SUM LIST: L1 L2 L3", "            CALC"]
+  verified: handbuch
+
+- id: TF-517
+  title: Summe in t speichern
+  phase: 4
+  setup: keep
+  keys: [enter, right, right, right, right]
+  expect:
+    view: formResult
+    screen: ["SUM LIST       ↑", "SUM OF LIST=0.075891533…", "STORE: No x y z t a b c d", "            DONE"]
+  verified: handbuch
+  note: Handbuch zeigt „0.0758915335…“; die Kürzung hängt von der Schriftbreite ab.
+
+- id: TF-518
+  title: DONE speichert und kehrt in den Dateneditor zurück
+  phase: 4
+  setup: keep
+  keys: [enter, enter]
+  expect:
+    view: data
+  verified: offen
+
+# --- Binomialcdf mit Grenzen (Handbuch, „Binomialcdf-Verteilungsbeispiel“) ---
+
+- id: TF-520
+  title: Mindestens 3 blaue von 5 Murmeln
+  phase: 4
+  keys: [2nd, data, right, "3", right, enter, "5", down, "0", dot, "6", down, "3", down, "5", down, enter]
+  expect:
+    view: formResult
+    screen: ["Binomialcdf BOUNDS↑", "VALUE=0.68256", "STORE: No x y z t a b c d", "SOLVE AGAIN QUIT"]
+  verified: handbuch
+
+- id: TF-521
+  title: QUIT kehrt zum Hauptbildschirm zurück
+  phase: 4
+  setup: keep
+  keys: [down, right, enter]
+  expect:
+    view: home
+  verified: offen
+
+# --- Listenformeln und OPS (Handbuch, Abschnitt „Dateneditor und Listenformeln“) ---
+
+- id: TF-530
+  title: Brüche in L1
+  phase: 4
+  keys: [data, data, down, down, down, enter, "1", frac, "4", down, "2", frac, "4", down, "3", frac, "4", down, "4", frac, "4", enter]
+  expect:
+    screen: ["1⁄2", "3⁄4", "1", "-------", "L1(5)="]
+  verified: handbuch
+
+- id: TF-531
+  title: FORMULA-Menü
+  phase: 4
+  setup: keep
+  keys: [right, data, right]
+  expect:
+    view: menu
+    screen: [CLR FORMULA OPS, "1:Add/Edit Frmla", "2:Clear L1 Frmla", "3↓Clear L2 Frmla"]
+  verified: handbuch
+
+- id: TF-532
+  title: Formel L2=L1▸f◂▸d mit dem Menü NAMES
+  phase: 4
+  setup: keep
+  keys: [enter, data, enter, 2nd, toggle]
+  expect:
+    screen: ["1⁄4     |------- |-------", "1⁄2", "3⁄4", "1", "L2=L1▸f◂▸d"]
+  verified: handbuch
+
+- id: TF-533
+  title: Formel berechnet Dezimalzahlen
+  phase: 4
+  setup: keep
+  keys: [enter]
+  expect:
+    screen: ["1⁄4     |0.25    |-------", "1⁄2     |0.5", "3⁄4     |0.75", "1       |1", "L2(1)=0.25"]
+  verified: handbuch
+
+- id: TF-534
+  title: Liste mit einer Folge füllen
+  phase: 4
+  setup: keep
+  keys: [right, data, left, "3", right, right, enter, pi, var, enter, "1", enter, "4", enter, "1", enter, enter]
+  expect:
+    screen: ["1⁄4     |0.25    |π", "1⁄2     |0.5     |2π", "3⁄4     |0.75    |3π", "1       |1       |4π", "L3(1)=π"]
+  verified: handbuch
+
+- id: TF-535
+  title: Summe von L1 in z speichern
+  phase: 4
+  setup: keep
+  keys: [data, left, "4", enter, enter, right, right, right, enter, enter]
+  expect:
+    view: data
+    vars: { z: "2.5" }
+  verified: handbuch
+  note: Handbuch-Abbildung „SUM OF LIST=5/2“.
+
+- id: TF-536
+  title: Fahrenheit mit Formel L2=9/5·L1+32
+  phase: 4
+  keys: [data, data, down, down, down, enter, data, right, "5", "8", down, neg, "1", down, "4", right, data, right, "1", "9", div, "5", mul, data, "1", add, "3", "2", enter]
+  expect:
+    screen: ["8       |46.4    |-------", "⁻1      |30.2", "4       |39.2", "------- |-------", "L2(1)=46.4"]
+  verified: handbuch
+
+- id: TF-537
+  title: Neuer Wert wird mitgerechnet
+  phase: 4
+  setup: keep
+  keys: [left, down, down, down, "2", "1", enter]
+  expect:
+    screen: ["⁻1      |30.2", "4       |39.2", "21      |69.8", "------- |-------", "L1(5)="]
+  verified: handbuch
+
+- id: TF-538
+  title: Zellwert einer Formelliste in z speichern
+  phase: 4
+  setup: keep
+  keys: [up, right, enter, 2nd, right, sto, var, var, var, enter]
+  expect:
+    vars: { z: "69.8" }
+  verified: handbuch
+
+- id: TF-539
+  title: Formel mit eigener Liste
+  phase: 4
+  keys: [data, data, right, "1", data, "1", enter]
+  expect:
+    error: Formula
+  verified: handbuch
+
+- id: TF-540
+  title: Folge mit Schrittweite 0
+  phase: 4
+  keys: [data, data, left, "3", enter, var, enter, "1", enter, "4", enter, "0", enter, enter]
+  expect:
+    error: Step size must not be 0.
+  verified: handbuch
+
+# --- Funktionstabelle (Handbuch, Abschnitt „Funktionstabelle“) ---
+
+- id: TF-550
+  title: Funktion f(x)=x(36−x) eingeben
+  phase: 4
+  keys: [table, "1", clear, var, lparen, "3", "6", sub, var, rparen]
+  expect:
+    view: funcEdit
+    screen: ["f(x)=x(36−x)"]
+  verified: handbuch
+
+- id: TF-551
+  title: TABLE SETUP
+  phase: 4
+  setup: keep
+  keys: [enter, clear, enter]
+  expect:
+    view: form
+    screen: ["TABLE SETUP    ↑", "Start=0", "Step=1", "Auto x = ?     ↓"]
+  verified: handbuch
+
+- id: TF-552
+  title: Wertetabelle um den Scheitelpunkt
+  phase: 4
+  setup: keep
+  keys: ["1", "5", down, "3", down, down, enter]
+  expect:
+    view: table
+    screen: ["x | f(x)", "15      |315", "18      |324", "21      |315", "x=15"]
+  verified: handbuch
+
+- id: TF-553
+  title: Ask-x mit eigenen x-Werten
+  phase: 4
+  keys: [table, "1", clear, "3", "6", "0", "0", sub, "4", "5", "0", var, enter, clear, enter, "0", down, "1", down, right, enter, enter, "2", enter, "7", enter, "8", enter]
+  expect:
+    screen: ["x | f(x)", "2       |2700", "7       |450", "8       |0", "x=8"]
+  verified: handbuch
+
+- id: TF-554
+  title: f(8) im Hauptbildschirm
+  phase: 4
+  setup: keep
+  keys: [2nd, mode, table, "2", "8", rparen, enter]
+  expect:
+    result: "0"
+    screen: ["f(8)           0"]
+  verified: handbuch
+
+- id: TF-555
+  title: FUNCTION TABLE-Menü
+  phase: 4
+  keys: [table]
+  expect:
+    view: menu
+    screen: [FUNCTION TABLE, "1:Add/Edit Func", "2:f(", "3:g("]
+  verified: handbuch
+
+- id: TF-556
+  title: Schnittpunkt zweier Geraden
+  phase: 4
+  keys: [table, "1", clear, neg, "2", var, add, "5", enter, clear, var, sub, "4", enter, "2", enter, "1", enter, enter, enter, down]
+  expect:
+    screen: ["x | f(x) | g(x)", "2       |1       |⁻2", "3       |⁻1      |⁻1", "4       |⁻3      |0", "x=3"]
+  verified: handbuch
+
+- id: TF-557
+  title: f( ohne Funktion
+  phase: 4
+  keys: [table, "2", "1", rparen, enter]
+  expect:
+    error: Invalid function
+  verified: handbuch
+
+# --- Ausdrücke auswerten (Handbuch, Abschnitt „Auswerten von Ausdrücken“) ---
+
+- id: TF-560
+  title: Ausdruck eingeben
+  phase: 4
+  keys: [2nd, table, clear, "2", var, add, var, var, var]
+  expect:
+    view: expr
+    screen: ["Expr=2x+z"]
+  verified: handbuch
+
+- id: TF-561
+  title: Abfrage der Variablen x
+  phase: 4
+  setup: keep
+  keys: [enter, clear, "1", frac, "4"]
+  expect:
+    screen: ["x=1/4"]
+  verified: handbuch
+
+- id: TF-562
+  title: Ergebnis im Hauptbildschirm
+  phase: 4
+  setup: keep
+  keys: [enter, clear, 2nd, x2, "2", "7", enter]
+  expect:
+    view: home
+    result: "(1+6√(3))/2"
+    vars: { x: "0.25" }
+  verified: handbuch
+
+- id: TF-563
+  title: Gleicher Ausdruck mit komplexem z
+  phase: 4
+  setup: keep
+  keys: [2nd, table, enter, clear, 2nd, x2, "4", "0", enter, clear, 2nd, x2, "4", "5", right, pi, pi, pi, enter]
+  expect:
+    result: "4√(10)+3√(5)i"
+  verified: handbuch
+
+- id: TF-564
+  title: Leerer Ausdruck mit Hinweis
+  phase: 4
+  keys: [2nd, table]
+  expect:
+    screen: ["Expr=", "", "Enter Expression", "               ↓"]
+  verified: handbuch
+
+# --- Sitzung D am Gerät (01.12.2026, docs/abgleich.md) ---
+
+- id: TF-565
+  title: Normalcdf-Maske beginnt mit μ und σ
+  phase: 4
+  keys: [2nd, data, right, "1"]
+  expect:
+    screen: ["Normalcdf      ↑", "μ=0", "σ=1", "LOWERbnd=⁻1ᴇ99 ↓"]
+  verified: geraet
+  note: Am Gerät „-1E99“; Schreibweise von Minus und E wie im Hauptbildschirm (OQ-54).
+
+- id: TF-566
+  title: Normalcdf von −1 bis 1 mit der Näherung des Geräts
+  phase: 4
+  keys: [2nd, data, right, "1", down, down, neg, "1", down, "1", down, enter]
+  expect:
+    screen: ["Normalcdf      ↑", "VALUE=0.6826894808738"]
+  verified: geraet
+
+- id: TF-567
+  title: Poisson-Maske mit μ=1 und x=0
+  phase: 4
+  keys: [2nd, data, right, "4", enter]
+  expect:
+    screen: ["Poissonpdf SINGLE↑", "x: SINGLE LIST", "μ=1", "x=0            ↓"]
+  verified: geraet
+
+- id: TF-568
+  title: Sortieren in eine andere Liste
+  phase: 4
+  keys: [data, "3", down, "1", down, "2", enter, data, left, "1"]
+  expect:
+    screen: ["SORT SM-LG     ↑", "SORT LIST: L1 L2 L3", "→LIST: L1 L2 L3", "            SORT"]
+  verified: geraet
+  note: Titelzeile am Gerät nicht abgefragt.
+
+- id: TF-569
+  title: Sortiertes Ergebnis in L2
+  phase: 4
+  setup: keep
+  keys: [enter, enter, enter]
+  expect:
+    screen: ["3       |1       |-------", "1       |2", "2       |3"]
+  verified: geraet
+
+- id: TF-570
+  title: ◄►≈ auf einer Zelle
+  phase: 4
+  keys: [data, "1", frac, "4", enter, up, toggle]
+  expect:
+    screen: ["0.25    |------- |-------"]
+  verified: geraet
+
+- id: TF-571
+  title: Negative und kleine Zahlen in einer Spalte
+  phase: 4
+  keys: [data, neg, "1", enter, "0", dot, "0", "0", "0", "0", "1", "2", "3", enter]
+  expect:
+    screen: ["⁻1      |------- |-------", "1.230ᴇ⁻5"]
+  verified: geraet
+
+- id: TF-572
+  title: Untere Zeile der Tabelle in der Spalte f(x)
+  phase: 4
+  keys: [table, "1", clear, var, x2, enter, enter, enter, enter, enter, enter, right]
+  expect:
+    screen: ["x | f(x)", "0       |0", "1       |1", "2       |4", "f(x)=0"]
+  verified: geraet
+  note: Gerät (Sitzung D) – die Tabelle erscheint nach dem sechsten [enter] (g(x), TABLE SETUP, Start, Step, Auto, CALC).
+
+- id: TF-573
+  title: Summe aus Bruch und Wurzel bleibt exakt
+  phase: 4
+  keys: ["1", frac, "2", right, add, 2nd, x2, "3", enter]
+  expect:
+    result: "(1+2√(3))/2"
+  verified: geraet
+
+- id: TF-574
+  title: Summe aus Bruch und Wurzel umgeschaltet
+  phase: 4
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "2.232050808"
+  verified: offen

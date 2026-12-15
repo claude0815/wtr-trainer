@@ -1,0 +1,720 @@
+# Phase 1 – Rechnen. Format: SPEC 9.1.
+# verified: handbuch = Tastenfolge oder Anzeige aus dem Handbuch (Text oder Abbildung),
+#           geraet   = am echten Gerät geprüft (siehe docs/abgleich.md),
+#           offen    = vorläufig, Prüfung in Sitzung A (docs/OPEN_QUESTIONS.md).
+
+# --- Rangfolge (Handbuch, Abschnitt „Rangfolge der Operatoren“) ---------------
+
+- id: TF-101
+  title: Vorzeichen und Rangfolge 60+5×(−12)
+  keys: ["6", "0", add, "5", mul, neg, "1", "2", enter]
+  expect:
+    result: "0"
+    screen: ["60+5*⁻12       0"]
+  verified: handbuch
+
+- id: TF-102
+  title: Vorzeichen 1+(−8)+12
+  keys: ["1", add, neg, "8", add, "1", "2", enter]
+  expect:
+    result: "5"
+  verified: handbuch
+
+- id: TF-103
+  title: Klammern 4×(2+3)
+  keys: ["4", mul, lparen, "2", add, "3", rparen, enter]
+  expect:
+    result: "20"
+  verified: handbuch
+
+- id: TF-104
+  title: Implizite Multiplikation 4(2+3)
+  keys: ["4", lparen, "2", add, "3", rparen, enter]
+  expect:
+    result: "20"
+  verified: handbuch
+
+- id: TF-105
+  title: Implizite Multiplikation zwischen Klammern (3)(1)
+  keys: [lparen, "3", rparen, lparen, "1", rparen, enter]
+  expect:
+    result: "3"
+  verified: handbuch
+
+- id: TF-106
+  title: Punkt vor Strich
+  keys: ["2", add, "3", mul, "4", sub, "6", div, "2", enter]
+  expect:
+    result: "11"
+  verified: handbuch
+
+# --- ans (Handbuch, Abschnitt „Letztes Ergebnis“) -----------------------------
+
+- id: TF-110
+  title: Operator am Zeilenanfang setzt ans davor
+  keys: ["3", mul, "3", enter, mul, "3", enter]
+  expect:
+    result: "27"
+    ans: 27
+    screen: ["3*3            9", "ans*3         27", ""]
+  verified: handbuch
+
+- id: TF-111
+  title: "[2nd][answer] fügt ans ein"
+  keys: ["4", enter, "2", mul, 2nd, neg, enter]
+  expect:
+    result: "8"
+    screen: ["4              4", "2*ans          8"]
+  verified: handbuch
+
+- id: TF-112
+  title: Operator am Anfang ohne vorheriges Ergebnis
+  keys: [mul, "2", enter]
+  expect:
+    result: "0"
+    screen: ["ans*2          0"]
+  verified: handbuch
+
+# --- Variablen (Handbuch, Abschnitt „Speicher und gespeicherte Variablen“) ----
+
+- id: TF-120
+  title: 15 speichern, vor enter
+  keys: ["1", "5", sto, var]
+  expect:
+    screen: ["15→x"]
+    indicators: [DEG, MULTITAP]
+  verified: handbuch
+
+- id: TF-121
+  title: 15 speichern, nach enter
+  setup: keep
+  keys: [enter]
+  expect:
+    result: "15"
+    screen: ["15→x          15"]
+    vars: { x: 15 }
+  verified: handbuch
+
+- id: TF-122
+  title: quit und clear leeren den Bildschirm, Verlauf bleibt
+  setup: keep
+  keys: [2nd, mode, clear]
+  expect:
+    screen: ["", "", "", ""]
+    indicators: [DEG, UP]
+  verified: handbuch
+
+- id: TF-123
+  title: CLEAR VAR
+  setup: keep
+  keys: [2nd, var]
+  expect:
+    view: clearvar
+    screen: [CLEAR VAR, "1:Yes", "2:No"]
+  verified: handbuch
+
+- id: TF-124
+  title: CLEAR VAR 1:Yes setzt Variablen auf 0
+  setup: keep
+  keys: ["1"]
+  expect:
+    view: home
+    vars: { x: 0 }
+  verified: handbuch
+
+- id: TF-125
+  title: CLEAR VAR 2:No lässt Variablen unverändert
+  keys: ["7", sto, var, enter, 2nd, var, down, enter]
+  expect:
+    view: home
+    vars: { x: 7 }
+  verified: handbuch
+
+- id: TF-126
+  title: sto→ am Zeilenanfang ergibt ans→
+  keys: ["2", "2", "5", enter, sto, var, var]
+  expect:
+    screen: ["225          225", "ans→y"]
+    indicators: [DEG, UP, MULTITAP]
+  verified: handbuch
+
+- id: TF-127
+  title: Variable in einer Rechnung, ÷ als /
+  setup: keep
+  keys: [enter, var, var, enter, div, "4", enter]
+  expect:
+    result: "56.25"
+    screen: ["225          225", "ans→y        225", "y            225", "ans/4      56.25"]
+  verified: handbuch
+
+- id: TF-128
+  title: RECALL VAR fügt den Wert in die Eingabe ein
+  keys: ["1", "5", sto, var, enter, "2", mul, 2nd, sto, "1"]
+  expect:
+    view: home
+    screen: ["15→x          15", "2*15"]
+  verified: handbuch
+
+- id: TF-129
+  title: RECALL VAR blättern
+  keys: ["1", "5", sto, var, enter, 2nd, sto, down, down, down]
+  expect:
+    screen: [RECALL VAR, "2↑y=0", "3:z=0", "4↓t=0"]
+  verified: geraet
+  note: Muster „↑“/„↓“ am Gerät bestätigt (TF-214).
+
+- id: TF-130
+  title: Multi-Tap mit ► beenden, zweite Variable
+  keys: [var, right, var, var]
+  expect:
+    screen: ["xy"]
+  verified: handbuch
+
+- id: TF-131
+  title: Multi-Tap läuft nach d wieder auf x
+  keys: [var, var, var, var, var, var, var, var, var]
+  expect:
+    screen: ["x"]
+  verified: offen
+
+# --- Aufgabe Kiesgrube (Handbuch, ENG-Notation) ------------------------------
+
+- id: TF-140
+  title: ENG im Mode-Menü wählen
+  keys: [mode, down, right, right, enter, clear]
+  expect:
+    view: home
+    modes: { notation: ENG }
+    indicators: [ENG, DEG]
+  verified: handbuch
+
+- id: TF-141
+  title: Erste Grube, Fläche speichern
+  setup: keep
+  keys: ["3", "5", "0", mul, "5", "6", "0", sto, var, enter]
+  expect:
+    result: "196ᴇ3"
+    screen: ["350*560→x  196ᴇ3"]
+  verified: handbuch
+
+- id: TF-142
+  title: Zweite Grube, Ergebnis in der nächsten Zeile
+  setup: keep
+  keys: ["3", "4", "0", mul, "6", "1", "0", sto, var, var, enter]
+  expect:
+    result: "207.4ᴇ3"
+    screen: ["350*560→x  196ᴇ3", "340*610→y", "         207.4ᴇ3"]
+    vars: { y: 207400 }
+  verified: handbuch
+
+- id: TF-143
+  title: Wert aus RECALL VAR einsetzen
+  setup: keep
+  keys: [clear, "1", "5", "0", mul, 2nd, sto, enter]
+  expect:
+    screen: ["150*196000"]
+  verified: handbuch
+
+- id: TF-144
+  title: Volumen bei 150 m Tiefe
+  setup: keep
+  keys: [enter]
+  expect:
+    result: "29.4ᴇ6"
+    screen: ["150*196000", "          29.4ᴇ6"]
+  verified: handbuch
+
+- id: TF-145
+  title: Volumen bei 210 m Tiefe
+  setup: keep
+  keys: [clear, "2", "1", "0", mul, 2nd, sto, enter, enter]
+  expect:
+    result: "41.16ᴇ6"
+    screen: ["210*196000", "         41.16ᴇ6"]
+  verified: handbuch
+
+- id: TF-146
+  title: Zweite Grube mit Variable y
+  setup: keep
+  keys: [clear, "1", "5", "0", mul, var, var, enter, "2", "1", "0", mul, var, var, enter]
+  expect:
+    result: "43.554ᴇ6"
+    screen: ["150*y    31.11ᴇ6", "210*y   43.554ᴇ6"]
+  verified: handbuch
+
+# --- EE und SCI (Handbuch, Abschnitt „Wissenschaftliche Notation“) -----------
+
+- id: TF-150
+  title: 2ᴇ5 eingeben
+  keys: ["2", ee, "5", enter]
+  expect:
+    result: "200000"
+    screen: ["2ᴇ5       200000"]
+  verified: handbuch
+
+- id: TF-151
+  title: SCI wählen
+  setup: keep
+  keys: [mode, down, right, enter]
+  expect:
+    view: mode
+    modes: { notation: SCI }
+    screen: [DEGREE RADIAN GRADIAN, NORMAL SCI ENG, FLOAT 0 1 2 3 4 5 6 7 8 9, REAL a+bi, FORMULAPR CLASSIC]
+  verified: handbuch
+
+- id: TF-152
+  title: enter bei leerer Zeile wiederholt die letzte Eingabe
+  setup: keep
+  keys: [clear, enter]
+  expect:
+    result: "2ᴇ5"
+    screen: ["2ᴇ5       200000", "2ᴇ5          2ᴇ5"]
+  verified: handbuch
+
+- id: TF-153
+  title: Produkt in SCI
+  setup: keep
+  keys: [clear, "4", ee, "2", mul, "6", ee, neg, "1", enter]
+  expect:
+    result: "2.4ᴇ2"
+    screen: ["4ᴇ2*6ᴇ⁻1   2.4ᴇ2"]
+  verified: handbuch
+
+- id: TF-154
+  title: Quotient in SCI
+  setup: keep
+  keys: [clear, "5", ee, "3", div, "2", ee, "4", enter]
+  expect:
+    result: "2.5ᴇ⁻1"
+    screen: ["5ᴇ3/2ᴇ4   2.5ᴇ⁻1"]
+  verified: handbuch
+
+# --- Bearbeiten (Handbuch: Cursor-Tabelle, „Löschen und Korrigieren“) ---------
+
+- id: TF-160
+  title: Normaler Cursor überschreibt
+  keys: ["1", "2", "3", left, left, "9"]
+  expect:
+    screen: ["193"]
+    cursor: 2
+  verified: handbuch
+
+- id: TF-161
+  title: Einfüge-Cursor fügt vor der Cursorposition ein
+  keys: ["1", "2", "3", left, left, 2nd, delete, "9"]
+  expect:
+    screen: ["1923"]
+  verified: handbuch
+
+- id: TF-162
+  title: delete am Ende löscht das letzte Zeichen
+  keys: ["1", "2", "3", delete]
+  expect:
+    screen: ["12"]
+  verified: handbuch
+
+- id: TF-163
+  title: delete löscht das Zeichen am Cursor
+  keys: ["1", "2", "3", left, left, delete]
+  expect:
+    screen: ["13"]
+    cursor: 1
+  verified: handbuch
+
+- id: TF-164
+  title: "[2nd] ◄ springt an den Anfang"
+  keys: ["1", "2", "3", 2nd, left, "9"]
+  expect:
+    screen: ["923"]
+  verified: handbuch
+
+- id: TF-165
+  title: "[2nd] ► springt ans Ende"
+  keys: ["1", "2", "3", 2nd, left, 2nd, right, "4"]
+  expect:
+    screen: ["1234"]
+  verified: handbuch
+
+- id: TF-166
+  title: clear löscht die Eingabezeile
+  keys: ["1", add, "2", clear]
+  expect:
+    screen: ["", "", "", ""]
+  verified: handbuch
+
+- id: TF-167
+  title: 2nd zweimal hebt 2ND auf
+  keys: [2nd, 2nd]
+  expect:
+    indicators: [DEG]
+  verified: handbuch
+
+- id: TF-168
+  title: 2nd zeigt 2ND
+  keys: [2nd]
+  expect:
+    indicators: [2ND, DEG]
+  verified: handbuch
+
+- id: TF-169
+  title: Lange Eingabe wird horizontal geblättert, Markierung links
+  keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "1", "2", "3", "4", "5", "6", "7", "8"]
+  expect:
+    screen: ["◀56789012345678"]
+  verified: offen
+  note: Gerät – die Anzeige wechselt bei zu langer Eingabe, weitere Eingaben sind möglich; „◀“ und die Schwelle sind offen (OQ-32).
+
+- id: TF-169b
+  title: Lange Eingabe am Anfang, Markierung rechts
+  setup: keep
+  keys: [2nd, left]
+  expect:
+    screen: ["123456789012345▶"]
+  verified: offen
+
+- id: TF-169c
+  title: 15 Ziffern passen samt Cursor in die Zeile
+  keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "1", "2", "3", "4", "5"]
+  expect:
+    screen: ["123456789012345"]
+  verified: offen
+
+# --- Verlauf (Handbuch, „Benutzung der Pfeiltasten zum Zurückblättern“) -------
+
+- id: TF-170
+  title: ▲ ▲ enter übernimmt die Eingabe
+  keys: ["1", add, "2", enter, up, up, enter]
+  expect:
+    screen: ["1+2            3", "1+2"]
+  verified: handbuch
+
+- id: TF-171
+  title: ▲ enter übernimmt das Ergebnis
+  keys: ["1", add, "2", enter, up, enter]
+  expect:
+    screen: ["1+2            3", "3"]
+  verified: handbuch
+
+- id: TF-172
+  title: Übernahme an der Cursorposition
+  keys: ["5", enter, "2", mul, up, enter]
+  expect:
+    screen: ["5              5", "2*5"]
+  verified: handbuch
+
+- id: TF-173
+  title: ▼ führt aus dem Verlauf zurück in die Eingabe
+  keys: ["1", add, "2", enter, up, up, down, down, "7"]
+  expect:
+    screen: ["1+2            3", "7"]
+  verified: offen
+
+- id: TF-174
+  title: Statuspfeile beim Blättern
+  keys: ["1", add, "2", enter, up]
+  expect:
+    indicators: [DEG, UP, DOWN]
+  verified: offen
+
+# --- Fehler (Handbuch, „Fehler und Meldungen“) --------------------------------
+
+- id: TF-180
+  title: clear kehrt nach Division by 0 mit Cursor am Zeilenende zurück
+  keys: ["1", div, "0", enter, clear]
+  expect:
+    view: home
+    screen: ["1/0"]
+    cursor: 3
+  verified: geraet
+  note: Gerät (Sitzung E, mit 12+1÷0) – Cursor am Zeilenende; das Handbuch nennt allgemein „an oder in der Nähe der Fehlerstelle“.
+
+- id: TF-180b
+  title: clear kehrt nach einem Syntaxfehler mit Cursor an der Fehlerstelle zurück
+  keys: ["1", add, mul, "2", enter, clear]
+  expect:
+    view: home
+    screen: ["1+*2"]
+    cursor: 2
+  verified: geraet
+
+- id: TF-181
+  title: quit schließt den Fehlerbildschirm, Eingabe ist leer
+  keys: ["1", div, "0", enter, 2nd, mode]
+  expect:
+    view: home
+    screen: ["", "", "", ""]
+  verified: geraet
+
+- id: TF-182
+  title: Operator ohne zweiten Operanden
+  keys: ["1", add, enter]
+  expect:
+    error: Syntax
+  verified: handbuch
+
+- id: TF-183
+  title: Schließende Klammer ohne öffnende
+  keys: [rparen, "2", enter]
+  expect:
+    error: Syntax
+  verified: handbuch
+
+- id: TF-184
+  title: Zwei Dezimalpunkte
+  keys: ["1", dot, "2", dot, "3", enter]
+  expect:
+    error: Syntax
+  verified: handbuch
+
+- id: TF-185
+  title: Überlauf
+  keys: ["9", ee, "9", "9", mul, "1", "0", enter]
+  expect:
+    error: Overflow
+  verified: offen
+  note: Grenze 1E100 ist eine Annahme (OQ-03).
+
+- id: TF-186
+  title: Fehlende schließende Klammer wird ergänzt
+  keys: ["4", lparen, "2", add, "3", enter]
+  expect:
+    result: "20"
+  verified: geraet
+
+# --- Zahlenformat (Handbuch, Abschnitt „Modi“) --------------------------------
+
+- id: TF-190
+  title: FLOAT zeigt 10 Ziffern inklusive führender 0
+  keys: ["1", div, "3", enter]
+  expect:
+    result: "0.333333333"
+  verified: handbuch
+
+- id: TF-191
+  title: FLOAT rundet die letzte Ziffer
+  keys: ["2", div, "3", enter]
+  expect:
+    result: "0.666666667"
+  verified: handbuch
+
+- id: TF-192
+  title: FIX 2
+  keys: [mode, down, down, right, right, right, enter, clear, "1", div, "3", enter]
+  expect:
+    result: "0.33"
+    indicators: [FIX, DEG, UP, DOWN]
+  verified: handbuch
+
+- id: TF-193
+  title: Negatives Ergebnis mit Vorzeichen-Glyphe
+  keys: ["3", sub, "5", enter]
+  expect:
+    result: "⁻2"
+  verified: handbuch
+  note: Abbildung im Handbuch (Bruchbeispiel) zeigt das kurze, hochgestellte Vorzeichen.
+
+- id: TF-194
+  title: 13 Stellen intern, 10 angezeigt
+  keys: ["1", div, "3", mul, "3", enter]
+  expect:
+    result: "1"
+  verified: offen
+
+# --- Kontrast, Reset ------------------------------------------------------------
+
+- id: TF-195
+  title: Kontrast heller und dunkler ohne Fehler
+  keys: [2nd, sub, 2nd, sub, 2nd, add]
+  expect:
+    view: home
+    contrast: 3
+  verified: offen
+  note: Anzahl der Stufen und Richtung sind offen (OQ-12).
+
+- id: TF-196
+  title: Nach off/reset reagiert nur on
+  keys: ["5", 2nd, "on", "7", enter]
+  expect:
+    view: "off"
+  verified: handbuch
+
+# --- Sitzung A am Gerät (30.11.2026, Antworten der Lehrkraft) --------------------
+
+- id: TF-200
+  title: Division ganzer Zahlen liefert dezimal (FORMULAPR)
+  keys: ["1", div, "4", enter]
+  expect:
+    result: "0.25"
+  verified: geraet
+
+- id: TF-201
+  title: 0.0001 bleibt dezimal
+  keys: ["0", dot, "0", "0", "0", "1", enter]
+  expect:
+    result: "0.0001"
+  verified: geraet
+
+- id: TF-202
+  title: 1ᴇ⁻9 bleibt dezimal
+  keys: ["1", ee, neg, "9", enter]
+  expect:
+    result: "0.000000001"
+  verified: geraet
+
+- id: TF-203
+  title: 1ᴇ⁻10 wird wissenschaftlich angezeigt
+  keys: ["1", ee, neg, "1", "0", enter]
+  expect:
+    result: "1ᴇ⁻10"
+  verified: geraet
+
+- id: TF-204
+  title: Führende Nullen zählen zu den 10 Ziffern (1÷7÷1000)
+  keys: ["1", div, "7", div, "1", "0", "0", "0", enter]
+  expect:
+    result: "0.000142857"
+  verified: geraet
+
+- id: TF-205
+  title: Führende Nullen zählen zu den 10 Ziffern (1÷77)
+  keys: ["1", div, "7", "7", enter]
+  expect:
+    result: "0.012987013"
+  verified: geraet
+
+- id: TF-206
+  title: Interne Genauigkeit 16 Stellen, abgeschnitten (zehn Sechsen)
+  keys: ["2", div, "3", sub, "0", dot, "6", "6", "6", "6", "6", "6", "6", "6", "6", "6", enter]
+  expect:
+    result: "6.66666ᴇ⁻11"
+  verified: geraet
+
+- id: TF-206b
+  title: Interne Genauigkeit (neun Sechsen)
+  keys: ["2", div, "3", sub, "0", dot, "6", "6", "6", "6", "6", "6", "6", "6", "6", enter]
+  expect:
+    result: "6.666666ᴇ⁻10"
+  verified: geraet
+
+- id: TF-206c
+  title: Interne Genauigkeit (elf Sechsen)
+  keys: ["2", div, "3", sub, "0", dot, "6", "6", "6", "6", "6", "6", "6", "6", "6", "6", "6", enter]
+  expect:
+    result: "6.6666ᴇ⁻12"
+  verified: geraet
+
+- id: TF-206d
+  title: Auslöschung wird zu 0 (zwölf Sechsen)
+  keys: ["2", div, "3", sub, "0", dot, "6", "6", "6", "6", "6", "6", "6", "6", "6", "6", "6", "6", enter]
+  expect:
+    result: "0"
+  verified: geraet
+
+- id: TF-206e
+  title: 1 − 0.9999999999 bleibt sichtbar
+  keys: ["1", sub, "0", dot, "9", "9", "9", "9", "9", "9", "9", "9", "9", "9", enter]
+  expect:
+    result: "1ᴇ⁻10"
+  verified: geraet
+
+- id: TF-206f
+  title: 1 − 0.999999999999 wird zu 0
+  keys: ["1", sub, "0", dot, "9", "9", "9", "9", "9", "9", "9", "9", "9", "9", "9", "9", enter]
+  expect:
+    result: "0"
+  verified: geraet
+
+- id: TF-206g
+  title: Überlauf und Unterlauf
+  keys: ["9", ee, "9", "9", mul, "1", "0", enter]
+  expect:
+    error: Overflow
+  verified: geraet
+
+- id: TF-206h
+  title: Unterlauf wird zu 0
+  keys: ["1", ee, neg, "9", "9", div, "1", "0", enter]
+  expect:
+    result: "0"
+  verified: geraet
+
+- id: TF-207
+  title: "[2nd] vor einer Taste ohne Zweitfunktion bewirkt nichts"
+  keys: [2nd, "7"]
+  expect:
+    screen: ["", "", "", ""]
+    indicators: [DEG]
+  verified: geraet
+
+- id: TF-208
+  title: Bei vollem Bildschirm bleibt die leere Eingabezeile unsichtbar
+  keys: ["1", add, "1", enter, "1", add, "1", enter, "1", add, "1", enter, "1", add, "1", enter, "1", add, "1", enter]
+  expect:
+    screen: ["1+1            2", "1+1            2", "1+1            2", "1+1            2"]
+  verified: geraet
+
+- id: TF-209
+  title: Übernommenes Ergebnis so, wie es angezeigt wird
+  keys: ["2", div, "3", enter, up, enter]
+  expect:
+    screen: ["2/3  0.666666667", "0.666666667"]
+  verified: geraet
+
+- id: TF-210
+  title: Variable direkt vor Ziffer multipliziert (x2)
+  keys: ["5", sto, var, enter, var, "2", enter]
+  expect:
+    result: "10"
+  verified: geraet
+
+# --- Sitzung A, Fotos der Lehrkraft (30.11.2026) ---------------------------------
+# Die Fotos entstanden im Modus SCI mit FIX 2.
+
+- id: TF-211
+  title: Cursorbewegung beendet den Einfügemodus
+  keys: ["1", "2", "3", left, left, 2nd, delete, "9", right, "8"]
+  expect:
+    screen: ["1928"]
+  verified: geraet
+
+- id: TF-212
+  title: SCI und FIX 2 einstellen
+  keys: [mode, down, right, enter, down, right, right, right, enter, clear]
+  expect:
+    modes: { notation: SCI, decimals: 2 }
+    indicators: [FIX, SCI, DEG]
+  verified: geraet
+
+- id: TF-213
+  title: Vorzeichen nach Zahl multipliziert (2⁻3), Anzeige SCI/FIX 2
+  setup: keep
+  keys: ["2", neg, "3", enter]
+  expect:
+    result: "⁻6.00ᴇ0"
+    screen: ["2⁻3      ⁻6.00ᴇ0"]
+  verified: geraet
+
+- id: TF-214
+  title: RECALL VAR mit ↑ und ↓, Nullen in SCI/FIX 2
+  setup: keep
+  keys: [clear, 2nd, sto, down, down, down, down]
+  expect:
+    screen: [RECALL VAR, "3↑z=0.00ᴇ0", "4:t=0.00ᴇ0", "5↓a=0.00ᴇ0"]
+  verified: geraet
+
+- id: TF-215
+  title: RECALL VAR läuft am Anfang auf den letzten Eintrag um
+  setup: keep
+  keys: [up, up, up, up, up]
+  expect:
+    screen: [RECALL VAR, "6↑b=0.00ᴇ0", "7:c=0.00ᴇ0", "8:d=0.00ᴇ0"]
+  verified: geraet
+
+- id: TF-216
+  title: Lange Eingabe im Verlauf endet mit ▶
+  setup: keep
+  keys: [clear, clear, "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", add, "1", enter]
+  expect:
+    result: "1.23ᴇ19"
+    screen: ["123456789012345▶", "         1.23ᴇ19"]
+  verified: geraet

@@ -1,0 +1,227 @@
+# Start-Testfälle aus SPEC 9.2 (aus Handbuch, Gerätefoto und Angaben der Lehrkraft).
+# Format: SPEC 9.1. Fälle späterer Phasen laufen als „todo“, bis die Phase umgesetzt ist.
+# Tasten-IDs: src/core/keys.ts. Anzeige: „*“ für ×, „/“ für ÷, „⁻“ Vorzeichen, „ᴇ“ Exponent.
+
+- id: TF-001
+  title: Quadratwurzel
+  phase: 2
+  keys: [2nd, x2, "2", "5", enter]
+  expect:
+    result: "5"
+  verified: handbuch
+
+- id: TF-002
+  title: Potenzen im FORMULAPR-Modus von rechts nach links
+  phase: 2
+  keys: ["2", pow, "3", pow, "2", enter]
+  expect:
+    result: "512"
+  verified: handbuch
+
+- id: TF-003
+  title: Potenzen im CLASSIC-Modus von links nach rechts
+  phase: 2
+  keys: [mode, down, down, down, down, right, enter, clear, "2", pow, "3", pow, "2", enter]
+  expect:
+    result: "64"
+  verified: handbuch
+
+- id: TF-004
+  title: Bruchaddition ergibt unechten Bruch
+  phase: 2
+  keys: ["3", frac, "4", right, add, "1", frac, "2", enter]
+  expect:
+    result: "5/4"
+  verified: handbuch
+  note: Darstellung des Bruchs im Ergebnis wird in Phase 2 festgelegt.
+
+- id: TF-005
+  title: Ergebnis umschalten Bruch → Dezimal
+  phase: 2
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "1.25"
+  verified: handbuch
+
+- id: TF-006
+  title: Dezimalzahl im Bruch erzwingt Dezimalergebnis
+  phase: 2
+  keys: ["0", dot, "5", frac, "2", enter]
+  expect:
+    result: "0.25"
+  verified: handbuch
+
+- id: TF-007
+  title: Vielfaches von π, umgeschaltet
+  phase: 3
+  keys: [pi, "1", "2", x2, enter, toggle]
+  expect:
+    result: "452.3893421"
+  verified: handbuch
+  note: Exakte Form 144π vor dem Umschalten; Stellen ⚠.
+
+- id: TF-008
+  title: Gespeicherte Operation mit Iterationszähler
+  phase: 3
+  keys: [2nd, mul, add, "3", "5", enter, enter, "0", 2nd, rparen, 2nd, rparen, 2nd, rparen, 2nd, rparen, 2nd, rparen, 2nd, rparen, 2nd, rparen, 2nd, rparen]
+  expect:
+    result: "280"
+  verified: handbuch
+  note: Zähler n=8; Tastenfolge wird in Phase 3 präzisiert.
+
+- id: TF-009
+  title: op ohne Definition
+  phase: 3
+  keys: [2nd, rparen]
+  expect:
+    error: "[2nd][set op]: Operation is not defined."
+  verified: handbuch
+
+- id: TF-010
+  title: ln(0) ist nicht definiert
+  phase: 3
+  keys: [lnlog, "0", rparen, enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-011
+  title: Division durch 0
+  keys: ["1", div, "0", enter]
+  expect:
+    error: Division by 0
+    screen: [Error, Division by 0]
+  verified: geraet
+
+- id: TF-012
+  title: 70! liegt außerhalb des Definitionsbereichs
+  phase: 3
+  keys: ["7", "0", fact, enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-013
+  title: sin zweimal ergibt sin⁻¹
+  phase: 3
+  keys: [sin, sin]
+  expect:
+    screen: ["sin⁻¹("]
+    indicators: [DEG, MULTITAP]
+  verified: handbuch
+
+- id: TF-014
+  title: Variablentaste dreimal ergibt z
+  keys: [var, var, var]
+  expect:
+    screen: ["z"]
+    indicators: [DEG, MULTITAP]
+  verified: handbuch
+
+- id: TF-015
+  title: sin(30) im Gradmodus
+  phase: 3
+  keys: [sin, "3", "0", rparen, enter]
+  expect:
+    result: "1/2"
+  verified: handbuch
+  note: SPEC nannte 0.5; die Handbuch-Abbildung (Abschnitt Winkelmaße) zeigt das exakte Ergebnis 1/2.
+
+- id: TF-016
+  title: Speichern und RECALL VAR
+  keys: ["5", sto, var, enter, 2nd, sto]
+  expect:
+    view: recall
+    screen: [RECALL VAR, "1:x=5", "2:y=0", "3↓z=0"]
+    vars: { x: 5 }
+  verified: handbuch
+
+- id: TF-017
+  title: off/reset setzt alles zurück
+  keys: ["5", sto, var, enter, mode, down, right, enter, clear, "1", add, "1", enter, 2nd, "on", "on"]
+  expect:
+    view: memoryCleared
+    screen: [" MEMORY CLEARED", "  WTR-Trainer"]
+    vars: { x: 0 }
+    ans: 0
+    modes: { angle: DEGREE, notation: NORMAL, decimals: FLOAT, complex: REAL, display: FORMULAPR }
+  verified: handbuch
+  note: Statt der Herstellerzeilen zeigt die App „WTR-Trainer“ (N-30, N-31).
+
+- id: TF-017b
+  title: nach dem Reset ist der Verlauf leer
+  setup: keep
+  keys: [clear]
+  expect:
+    view: home
+    screen: ["", "", "", ""]
+    indicators: [DEG]
+  verified: handbuch
+
+- id: TF-018
+  title: Normalcdf −1 bis 1
+  phase: 4
+  keys: [2nd, data, right, "1", down, down, neg, "1", down, "1", down, enter]
+  expect:
+    view: formResult
+    screen: ["Normalcdf      ↑", "VALUE=0.6826894808738"]
+  verified: geraet
+  note: SPEC nennt 0.6826894921 (exakter Wert); das Gerät rechnet mit einer Näherung und zeigt 0.6826894808738 (Sitzung D).
+
+- id: TF-019
+  title: Binomialpdf n=10, p=0.5, x=5
+  phase: 4
+  keys: [2nd, data, right, "2", enter, "1", "0", down, "0", dot, "5", down, "5", down, enter]
+  expect:
+    screen: ["Binomialpdf SINGLE↑", "VALUE=0.24609375"]
+  verified: offen
+
+- id: TF-020
+  title: Binomialcdf ALL mit n=50
+  phase: 4
+  keys: [2nd, data, right, "3", right, right, right, enter, "5", "0", down, "0", dot, "5", down, down, enter]
+  expect:
+    error: "TRIALS: Enter 0≤n≤49"
+  verified: handbuch
+
+- id: TF-021
+  title: Logarithmus zur Basis 3
+  phase: 3
+  keys: [lnlog, lnlog, lnlog, "3", right, "9", enter]
+  expect:
+    result: "2"
+  verified: geraet
+
+- id: TF-022
+  title: Ergebnis mit 10 Ziffern
+  keys: ["0", dot, "7", "7", div, "0", dot, "9", enter]
+  expect:
+    result: "0.855555556"
+  verified: geraet
+  note: SPEC nennt 0.8555555556; auf dem Gerätefoto stehen 9 Nachkommastellen (10 Ziffern inklusive der führenden 0).
+
+- id: TF-023
+  title: round( aus dem NUM-Menü
+  phase: 3
+  keys: [math, right, "2", "1", dot, "2", "3", "4", "5", 2nd, dot, "2", rparen, enter]
+  expect:
+    result: "1.23"
+  verified: handbuch
+
+- id: TF-024
+  title: Kehrwert-Vorlage 1/2
+  phase: 2
+  keys: [2nd, frac, "2", enter]
+  expect:
+    result: "1/2"
+  verified: geraet
+
+- id: TF-025
+  title: Kehrwert-Vorlage 1/77 und Dezimalwert
+  phase: 2
+  keys: [2nd, frac, "7", "7", enter, toggle]
+  expect:
+    result: "0.012987013"
+  verified: geraet
+  note: SPEC nennt 0.01298701299; am Gerät angezeigt wird 0.012987013 (1 ÷ 77, Sitzung A).

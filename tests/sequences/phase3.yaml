@@ -1,0 +1,811 @@
+# Phase 3 – Funktionen. Format: SPEC 9.1.
+# verified: handbuch = Tastenfolge und Ergebnis aus dem Handbuch (Text oder Abbildung),
+#           geraet   = am echten Gerät geprüft, offen = vorläufig (Prüfliste C in docs/OPEN_QUESTIONS.md).
+
+# --- Trigonometrie im Gradmaß (Handbuch, Abschnitt „Trigonometrie“) ---
+
+- id: TF-401
+  title: sin(30) ergibt exakt 1/2
+  phase: 3
+  keys: [sin, "3", "0", rparen, enter]
+  expect:
+    result: "1/2"
+    screen: ["sin(30)      1/2"]
+  verified: handbuch
+
+- id: TF-402
+  title: tan(45)
+  phase: 3
+  keys: [tan, "4", "5", rparen, enter]
+  expect:
+    result: "1"
+  verified: handbuch
+
+- id: TF-403
+  title: tan⁻¹(1) im Gradmaß
+  phase: 3
+  keys: [tan, tan, "1", rparen, enter]
+  expect:
+    result: "45"
+    screen: ["tan⁻¹(1)      45"]
+  verified: handbuch
+
+- id: TF-404
+  title: 5·cos(60) ergibt 5/2
+  phase: 3
+  keys: ["5", mul, cos, "6", "0", rparen, enter]
+  expect:
+    result: "5/2"
+  verified: handbuch
+
+- id: TF-405
+  title: tan(90) ist nicht definiert
+  phase: 3
+  keys: [tan, "9", "0", rparen, enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-406
+  title: sin⁻¹(2) ist nicht definiert
+  phase: 3
+  keys: [sin, sin, "2", rparen, enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-407
+  title: sin(10) dezimal
+  phase: 3
+  keys: [sin, "1", "0", rparen, enter]
+  expect:
+    result: "0.173648178"
+  verified: offen
+
+# --- Trigonometrie im Bogenmaß ---
+
+- id: TF-410
+  title: sin(π/6) im Bogenmaß
+  phase: 3
+  keys: [mode, right, enter, clear, sin, pi, frac, "6", right, rparen, enter]
+  expect:
+    result: "1/2"
+    indicators: [RAD, UP, DOWN]
+  verified: handbuch
+
+- id: TF-411
+  title: tan(π/4) im Bogenmaß
+  phase: 3
+  keys: [mode, right, enter, clear, tan, pi, frac, "4", right, rparen, enter]
+  expect:
+    result: "1"
+  verified: handbuch
+
+- id: TF-412
+  title: tan⁻¹(1) im Bogenmaß ergibt π/4
+  phase: 3
+  keys: [mode, right, enter, clear, tan, tan, "1", rparen, enter]
+  expect:
+    result: "π/4"
+  verified: handbuch
+
+- id: TF-413
+  title: π/4 umgeschaltet
+  phase: 3
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "0.785398163"
+  verified: handbuch
+
+- id: TF-414
+  title: 5·cos(π/4) ergibt 5√2/2
+  phase: 3
+  keys: [mode, right, enter, clear, "5", mul, cos, pi, frac, "4", right, rparen, enter]
+  expect:
+    result: "(5√(2))/2"
+  verified: handbuch
+
+- id: TF-415
+  title: 5√2/2 umgeschaltet
+  phase: 3
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "3.535533906"
+  verified: handbuch
+
+# --- Aufgabe rechtwinkliges Dreieck (FIX 1, Gradmaß) ---
+
+- id: TF-416
+  title: tan⁻¹(7/3) mit einer Nachkommastelle
+  phase: 3
+  keys: [mode, down, down, right, right, enter, clear, tan, tan, "7", frac, "3", right, rparen, enter]
+  expect:
+    result: "66.8"
+    indicators: [FIX, DEG, UP, DOWN]
+  verified: handbuch
+
+- id: TF-417
+  title: 90 − ans
+  phase: 3
+  setup: keep
+  keys: ["9", "0", sub, 2nd, neg, enter]
+  expect:
+    result: "23.2"
+  verified: handbuch
+
+- id: TF-418
+  title: Hypotenuse exakt, auch im FIX-Modus
+  phase: 3
+  setup: keep
+  keys: [2nd, x2, "3", x2, add, "7", x2, enter]
+  expect:
+    result: "√(58)"
+  verified: handbuch
+
+- id: TF-419
+  title: Hypotenuse umgeschaltet
+  phase: 3
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "7.6"
+  verified: handbuch
+
+# --- Hyperbelfunktionen ---
+
+- id: TF-420
+  title: sinh(5)+2
+  phase: 3
+  keys: [sin, sin, sin, "5", rparen, add, "2", enter]
+  expect:
+    result: "76.20321058"
+    screen: ["sinh(5)+2", "     76.20321058"]
+  verified: handbuch
+
+- id: TF-421
+  title: Eingabe zurückholen, am Anfang sinh⁻¹ darüberschreiben
+  phase: 3
+  setup: keep
+  keys: [up, up, enter, 2nd, left, sin, sin, sin, sin, enter]
+  expect:
+    result: "4.312438341"
+  verified: handbuch
+
+# --- Logarithmen und Exponentialfunktionen ---
+
+- id: TF-422
+  title: log(1)
+  phase: 3
+  keys: [lnlog, lnlog, "1", rparen, enter]
+  expect:
+    result: "0"
+  verified: handbuch
+
+- id: TF-423
+  title: ln(5)·2
+  phase: 3
+  keys: [lnlog, "5", rparen, mul, "2", enter]
+  expect:
+    result: "3.218875825"
+  verified: handbuch
+
+- id: TF-424
+  title: 10 hoch log(2)
+  phase: 3
+  keys: [epow, epow, lnlog, lnlog, "2", rparen, enter]
+  expect:
+    result: "2"
+  verified: handbuch
+
+- id: TF-425
+  title: log(10⁵)
+  phase: 3
+  keys: [lnlog, lnlog, epow, epow, "5", right, rparen, enter]
+  expect:
+    result: "5"
+  verified: handbuch
+
+- id: TF-426
+  title: e hoch 0.5
+  phase: 3
+  keys: [epow, dot, "5", enter]
+  expect:
+    result: "1.648721271"
+  verified: handbuch
+
+- id: TF-427
+  title: log(0) ist nicht definiert
+  phase: 3
+  keys: [lnlog, lnlog, "0", rparen, enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-428
+  title: logBASE im CLASSIC-Modus
+  phase: 3
+  keys: [mode, down, down, down, down, right, enter, clear, lnlog, lnlog, lnlog, "9", 2nd, dot, "3", rparen, enter]
+  expect:
+    result: "2"
+    screen: ["logBASE(9,3)   2"]
+  verified: offen
+
+# --- π (Handbuch, Abschnitt „Pi“) ---
+
+- id: TF-430
+  title: 2·π bleibt exakt
+  phase: 3
+  keys: ["2", mul, pi, enter]
+  expect:
+    result: "2π"
+  verified: handbuch
+
+- id: TF-431
+  title: 2π umgeschaltet
+  phase: 3
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "6.283185307"
+    screen: ["2*π           2π", "2π◂▸  6.283185307"]
+  verified: handbuch
+
+- id: TF-432
+  title: Kreisfläche π·12²
+  phase: 3
+  keys: [pi, mul, "1", "2", x2, enter]
+  expect:
+    result: "144π"
+  verified: handbuch
+
+# --- Wahrscheinlichkeit ---
+
+- id: TF-433
+  title: Fakultät
+  phase: 3
+  keys: ["4", fact, enter]
+  expect:
+    result: "24"
+    screen: ["4!            24"]
+  verified: handbuch
+
+- id: TF-434
+  title: Kombinationen 52 nCr 5
+  phase: 3
+  keys: ["5", "2", fact, fact, "5", enter]
+  expect:
+    result: "2598960"
+    screen: ["52 nCr 5", "         2598960"]
+  verified: handbuch
+
+- id: TF-435
+  title: Eisbecher 25 nCr 3
+  phase: 3
+  keys: ["2", "5", fact, fact, "3", enter]
+  expect:
+    result: "2300"
+  verified: handbuch
+
+- id: TF-436
+  title: Startwert in rand speichern
+  phase: 3
+  keys: ["5", sto, 2nd, fact, "1", enter]
+  expect:
+    result: "5"
+    screen: ["5→rand         5"]
+  verified: handbuch
+
+- id: TF-437
+  title: rand mit Startwert 5
+  phase: 3
+  setup: keep
+  keys: [2nd, fact, "1", enter]
+  expect:
+    result: "0.000093165"
+  verified: handbuch
+
+- id: TF-438
+  title: randint(3,5) danach
+  phase: 3
+  setup: keep
+  keys: [2nd, fact, "2", "3", 2nd, dot, "5", rparen, enter]
+  expect:
+    result: "5"
+  verified: handbuch
+
+- id: TF-439
+  title: RANDOM-Menü
+  phase: 3
+  keys: [2nd, fact]
+  expect:
+    view: menu
+    screen: [RANDOM, "1:rand", "2:randint("]
+  verified: handbuch
+
+# --- MATH und NUM ---
+
+- id: TF-440
+  title: MATH-Menü
+  phase: 3
+  keys: [math]
+  expect:
+    view: menu
+    screen: [MATH NUM, "1:sum(", "2:prod("]
+  verified: handbuch
+
+- id: TF-441
+  title: NUM-Menü
+  phase: 3
+  keys: [math, right]
+  expect:
+    screen: [MATH NUM, "1:abs(", "2:round(", "3↓iPart("]
+  verified: handbuch
+
+- id: TF-442
+  title: Summe x·2 für x = 1 bis 4
+  phase: 3
+  keys: [math, "1", "1", right, "4", right, var, mul, "2", enter]
+  expect:
+    result: "20"
+  verified: handbuch
+
+- id: TF-443
+  title: Produkt 1/x für x = 1 bis 5
+  phase: 3
+  keys: [math, "2", "1", right, "5", right, "1", frac, var, right, right, enter]
+  expect:
+    result: "1/120"
+  verified: handbuch
+
+- id: TF-444
+  title: Betrag von −√5
+  phase: 3
+  keys: [math, right, "1", neg, 2nd, x2, "5", enter]
+  expect:
+    result: "√(5)"
+  verified: handbuch
+
+- id: TF-445
+  title: round(1.245,1)
+  phase: 3
+  keys: [math, right, "2", "1", dot, "2", "4", "5", 2nd, dot, "1", rparen, enter]
+  expect:
+    result: "1.2"
+    screen: ["round(1.245,1)", "             1.2"]
+  verified: handbuch
+
+- id: TF-446
+  title: Eingabe zurückholen und zu round(1.255,1) ändern
+  phase: 3
+  setup: keep
+  keys: [up, up, enter, left, left, left, left, left, "5", enter]
+  expect:
+    result: "1.3"
+  verified: handbuch
+
+- id: TF-447
+  title: iPart(x)
+  phase: 3
+  keys: ["4", dot, "9", sto, var, enter, math, right, "3", var, rparen, enter]
+  expect:
+    result: "4"
+  verified: handbuch
+
+- id: TF-448
+  title: fPart(x)
+  phase: 3
+  setup: keep
+  keys: [math, right, "4", var, rparen, enter]
+  expect:
+    result: "0.9"
+  verified: handbuch
+
+- id: TF-449
+  title: int(⁻5.6)
+  phase: 3
+  keys: [math, right, "5", neg, "5", dot, "6", rparen, enter]
+  expect:
+    result: "⁻6"
+  verified: handbuch
+
+- id: TF-450
+  title: mod(17,12)
+  phase: 3
+  keys: [math, right, "6", "1", "7", 2nd, dot, "1", "2", rparen, enter]
+  expect:
+    result: "5"
+  verified: handbuch
+
+- id: TF-451
+  title: Eingabe zurückholen und zu mod(17,16) ändern
+  phase: 3
+  setup: keep
+  keys: [up, up, enter, left, left, "6", enter]
+  expect:
+    result: "1"
+  verified: handbuch
+
+- id: TF-452
+  title: round( mit einem Argument
+  phase: 3
+  keys: [math, right, "2", "1", dot, "5", rparen, enter]
+  expect:
+    error: Argument
+  verified: handbuch
+  note: Handbuch – falsche Anzahl von Argumenten.
+
+- id: TF-453
+  title: Summe mit unterer Grenze über der oberen
+  phase: 3
+  keys: [math, "1", "5", right, "1", right, var, enter]
+  expect:
+    error: Argument
+  verified: handbuch
+
+# --- Gespeicherte Operationen (Handbuch, Abschnitt „Gespeicherte Operationen“) ---
+
+- id: TF-460
+  title: op-Editor ohne Operation
+  phase: 3
+  keys: [2nd, mul]
+  expect:
+    view: setop
+    screen: ["op=", "", "Enter operation.", "Set op:[enter] ↓"]
+  verified: handbuch
+
+- id: TF-461
+  title: Operation speichern
+  phase: 3
+  keys: [2nd, mul, mul, "2", add, "3", enter]
+  expect:
+    view: message
+    screen: [" Operation set!", "", "[2nd][op] pastes", "to Home Screen."]
+  verified: handbuch
+
+- id: TF-462
+  title: Operation abrufen
+  phase: 3
+  setup: keep
+  keys: ["4", 2nd, rparen]
+  expect:
+    view: home
+    result: "11"
+    screen: ["4*2+3     n=1 11"]
+  verified: handbuch
+
+- id: TF-463
+  title: Operation auf das op-Ergebnis anwenden
+  phase: 3
+  setup: keep
+  keys: [2nd, rparen, 2nd, rparen]
+  expect:
+    result: "53"
+    screen: ["4*2+3     n=1 11", "11*2+3    n=2 25", "25*2+3    n=3 53"]
+  verified: handbuch
+
+- id: TF-464
+  title: Operation neu definieren
+  phase: 3
+  setup: keep
+  keys: [clear, 2nd, mul, clear, x2, enter, "5", 2nd, rparen, "2", "0", 2nd, rparen]
+  expect:
+    result: "400"
+    screen: ["5²        n=1 25", "20²      n=1 400"]
+  verified: handbuch
+
+# --- Komplexe Zahlen (Handbuch, Abschnitt „Komplexe Zahlen“) ---
+
+- id: TF-470
+  title: conj(5−6i)
+  phase: 3
+  keys: [mode, right, enter, clear, 2nd, pi, "1", "5", sub, "6", pi, pi, pi, rparen, enter]
+  expect:
+    result: "5+6i"
+    screen: ["conj(5−6i)  5+6i"]
+  verified: handbuch
+
+- id: TF-471
+  title: real(5−6i)
+  phase: 3
+  keys: [mode, right, enter, clear, 2nd, pi, "2", "5", sub, "6", pi, pi, pi, rparen, enter]
+  expect:
+    result: "5"
+  verified: handbuch
+
+- id: TF-472
+  title: imag(5−6i)
+  phase: 3
+  keys: [2nd, pi, "3", "5", sub, "6", pi, pi, pi, rparen, enter]
+  expect:
+    result: "⁻6"
+  verified: offen
+
+- id: TF-473
+  title: Produkt komplexer Zahlen
+  phase: 3
+  keys: [lparen, "1", add, "2", pi, pi, pi, rparen, lparen, "3", sub, pi, pi, pi, rparen, enter]
+  expect:
+    result: "5+5i"
+  verified: offen
+
+- id: TF-474
+  title: Betrag von 3+4i
+  phase: 3
+  keys: [math, right, "1", "3", add, "4", pi, pi, pi, enter]
+  expect:
+    result: "5"
+  verified: offen
+
+- id: TF-475
+  title: Wurzel aus negativer Zahl im Modus a+bi
+  phase: 3
+  keys: [mode, down, down, down, right, enter, clear, 2nd, x2, neg, "4", enter]
+  expect:
+    result: "2i"
+    modes: { complex: a+bi }
+  verified: offen
+
+- id: TF-476
+  title: Wurzel aus negativer Zahl im Modus REAL
+  phase: 3
+  keys: [2nd, x2, neg, "4", enter]
+  expect:
+    error: Domain
+  verified: handbuch
+
+- id: TF-477
+  title: Complex-Menü
+  phase: 3
+  keys: [2nd, pi]
+  expect:
+    screen: [COMPLEX, "1:conjugate", "2:real", "3:imaginary"]
+  verified: geraet
+  note: Titel am Gerät (Sitzung C) in Großbuchstaben; das Handbuch schreibt „Complex“.
+
+# --- Konstanten (Handbuch, Abschnitt „Konstanten“) ---
+
+- id: TF-480
+  title: Konstanten-Menü NAMES
+  phase: 3
+  keys: [2nd, lparen]
+  expect:
+    view: menu
+    screen: [NAMES UNITS, "1:c Speed Light", "2:g GravityAccel", "3↓h Planck Const"]
+  verified: handbuch
+
+- id: TF-481
+  title: Konstanten-Menü UNITS
+  phase: 3
+  keys: [2nd, lparen, right]
+  expect:
+    screen: [NAMES UNITS, "1:c m/s", "2:g m/s²", "3↓h J s"]
+  verified: handbuch
+
+- id: TF-482
+  title: Lichtgeschwindigkeit einfügen und berechnen
+  phase: 3
+  keys: [2nd, lparen, enter, enter]
+  expect:
+    result: "299792458"
+    screen: ["c      299792458"]
+  verified: handbuch
+
+- id: TF-483
+  title: Avogadro-Konstante
+  phase: 3
+  keys: [2nd, lparen, "4", enter]
+  expect:
+    result: "6.02214076ᴇ23"
+  verified: offen
+  note: Wert aus der Tabelle der Lehrkraft (CODATA 2018); Anzeige am Gerät prüfen.
+
+- id: TF-484b
+  title: Plancksches Wirkungsquantum mit dem neueren Wert
+  phase: 3
+  keys: [2nd, lparen, "3", enter]
+  expect:
+    result: "6.62607015ᴇ⁻34"
+  verified: offen
+  note: Unterscheidet die Werte der Tabelle (6.62607015) von denen des deutschen Handbuchs (6.62607004).
+
+# --- Mehrfachbelegung ---
+
+- id: TF-490
+  title: π-Taste dreimal ergibt i
+  phase: 3
+  keys: [pi, pi, pi]
+  expect:
+    screen: ["i"]
+    indicators: [DEG, MULTITAP]
+  verified: handbuch
+
+- id: TF-491
+  title: e□-Taste ergibt die Vorlage
+  phase: 3
+  keys: [epow]
+  expect:
+    screen: ["e^□"]
+  verified: handbuch
+
+- id: TF-492
+  title: ln-Taste dreimal ergibt die logBASE-Vorlage
+  phase: 3
+  keys: [lnlog, lnlog, lnlog]
+  expect:
+    screen: ["log_□(□)"]
+  verified: handbuch
+
+- id: TF-493
+  title: Nach dem letzten Eintrag folgt wieder der erste
+  phase: 3
+  keys: [lnlog, lnlog, lnlog, lnlog]
+  expect:
+    screen: ["ln("]
+  verified: geraet
+
+- id: TF-494
+  title: ► beendet den Zyklus
+  phase: 3
+  keys: [sin, right, sin]
+  expect:
+    screen: ["sin(sin("]
+  verified: offen
+
+# --- Sitzung C am Gerät (30.11.2026, docs/abgleich.md) ---
+
+- id: TF-484
+  title: Ergebnis mit zwei Zeichen Abstand in derselben Zeile
+  phase: 3
+  keys: ["1", "2", "3", "4", "5", "6", add, "1", enter]
+  expect:
+    screen: ["123456+1  123457"]
+  verified: geraet
+
+- id: TF-485
+  title: Mit einem Zeichen Abstand in der nächsten Zeile
+  phase: 3
+  keys: ["1", "2", "3", "4", "5", "6", "7", add, "1", enter]
+  expect:
+    screen: ["1234567+1", "         1234568"]
+  verified: geraet
+
+- id: TF-486
+  title: sin(45) exakt
+  phase: 3
+  keys: [sin, "4", "5", rparen, enter]
+  expect:
+    result: "√(2)/2"
+  verified: geraet
+
+- id: TF-487
+  title: cos(150) exakt
+  phase: 3
+  keys: [cos, "1", "5", "0", rparen, enter]
+  expect:
+    result: "⁻√(3)/2"
+  verified: geraet
+
+- id: TF-488
+  title: Nach „Operation set!“ wirkt die nächste Taste auf dem Hauptbildschirm
+  phase: 3
+  keys: [2nd, mul, add, "1", enter, "5"]
+  expect:
+    view: home
+    screen: ["5"]
+  verified: geraet
+
+- id: TF-489
+  title: op ohne Definition mit Überschrift Error
+  phase: 3
+  keys: [2nd, rparen]
+  expect:
+    error: "[2nd][set op]: Operation is not defined."
+    screen: [Error, "[2nd][set op]:", Operation, is not defined.]
+  verified: geraet
+
+- id: TF-465
+  title: "[2nd][quit] verwirft die Eingabe im op-Editor"
+  phase: 3
+  keys: [2nd, mul, clear, mul, "3", 2nd, mode, 2nd, mul]
+  expect:
+    view: setop
+    screen: ["op="]
+  verified: geraet
+
+- id: TF-466
+  title: sin(i) ist nicht erlaubt
+  phase: 3
+  keys: [sin, pi, pi, pi, rparen, enter]
+  expect:
+    error: Invalid data type
+  verified: geraet
+
+- id: TF-467
+  title: 1+i ohne 1 vor dem i
+  phase: 3
+  keys: ["1", add, pi, pi, pi, enter]
+  expect:
+    result: "1+i"
+  verified: geraet
+
+- id: TF-468
+  title: CLASSIC-Schreibweise von e□
+  phase: 3
+  keys: [mode, down, down, down, down, right, enter, clear, epow]
+  expect:
+    screen: ["e^("]
+  verified: geraet
+
+- id: TF-469
+  title: Summe ab einer Dezimalgrenze in Einerschritten
+  phase: 3
+  keys: [math, "1", "1", dot, "5", right, "3", right, var, enter]
+  expect:
+    result: "4"
+  verified: geraet
+
+- id: TF-454
+  title: nCr mit r > n ergibt 0
+  phase: 3
+  keys: ["3", fact, fact, "5", enter]
+  expect:
+    result: "0"
+  verified: geraet
+
+- id: TF-455
+  title: mod(5,0)
+  phase: 3
+  keys: [math, right, "6", "5", 2nd, dot, "0", rparen, enter]
+  expect:
+    error: Domain
+  verified: geraet
+
+- id: TF-456
+  title: mod mit negativem Dividenden
+  phase: 3
+  keys: [math, right, "6", neg, "7", 2nd, dot, "3", rparen, enter]
+  expect:
+    error: Domain
+  verified: geraet
+
+- id: TF-457
+  title: mod mit Dezimalzahl
+  phase: 3
+  keys: [math, right, "6", "7", dot, "5", 2nd, dot, "2", rparen, enter]
+  expect:
+    error: Domain
+  verified: geraet
+
+- id: TF-458
+  title: mod mit negativem Divisor
+  phase: 3
+  keys: [math, right, "6", "7", 2nd, dot, neg, "3", rparen, enter]
+  expect:
+    error: Domain
+  verified: geraet
+
+- id: TF-459
+  title: round mit 10 Stellen
+  phase: 3
+  keys: [math, right, "2", "1", dot, "5", 2nd, dot, "1", "0", rparen, enter]
+  expect:
+    error: Domain
+  verified: geraet
+
+- id: TF-478
+  title: logBASE mit Basis 1
+  phase: 3
+  keys: [lnlog, lnlog, lnlog, "1", right, "5", enter]
+  expect:
+    error: Division by 0
+  verified: geraet
+
+- id: TF-479
+  title: cosh⁻¹(0.5)
+  phase: 3
+  keys: [cos, cos, cos, cos, "0", dot, "5", rparen, enter]
+  expect:
+    error: Domain
+  verified: geraet

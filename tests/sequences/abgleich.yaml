@@ -1,0 +1,523 @@
+# Abgleich-Serien (SPEC 9.3), Sitzung E vom 01.12.2026. Format: SPEC 9.1.
+# verified: geraet = am echten Gerät geprüft.
+
+# --- Serie 1: Exakte Ergebnisse ---------------------------------------------
+
+- id: TF-580
+  title: √12 ÷ 3 → 2√3/3
+  keys: [2nd, x2, "1", "2", right, div, "3", enter]
+  expect:
+    result: "(2√(3))/3"
+  verified: geraet
+
+- id: TF-581
+  title: 2√3/3 umgeschaltet
+  setup: keep
+  keys: [toggle]
+  expect:
+    result: "1.154700538"
+  verified: geraet
+
+- id: TF-582
+  title: √2 × √3 → √6
+  keys: [2nd, x2, "2", right, mul, 2nd, x2, "3", enter]
+  expect:
+    result: "√(6)"
+  verified: geraet
+
+- id: TF-583
+  title: 2π als Zähler → 2π/3
+  keys: ["2", pi, frac, "3", enter]
+  expect:
+    result: "(2π)/3"
+  verified: geraet
+
+- id: TF-584
+  title: π/2 + π/3 → 5π/6
+  keys: [pi, frac, "2", right, add, pi, frac, "3", enter]
+  expect:
+    result: "(5π)/6"
+  verified: geraet
+
+- id: TF-585
+  title: √(1/4) → 1/2
+  keys: [2nd, x2, frac, "1", down, "4", enter]
+  expect:
+    result: "1/2"
+  verified: geraet
+
+- id: TF-586
+  title: Dritte Wurzel aus 27
+  keys: ["3", 2nd, pow, "2", "7", enter]
+  expect:
+    result: "3"
+  verified: geraet
+
+- id: TF-587
+  title: Dritte Wurzel aus −8
+  keys: ["3", 2nd, pow, neg, "8", enter]
+  expect:
+    result: "⁻2"
+  verified: geraet
+
+- id: TF-588
+  title: cos(45) → √2/2
+  keys: [cos, "4", "5", rparen, enter]
+  expect:
+    result: "√(2)/2"
+  verified: geraet
+
+- id: TF-589
+  title: tan(60) → √3
+  keys: [tan, "6", "0", rparen, enter]
+  expect:
+    result: "√(3)"
+  verified: geraet
+
+# --- Serie 2: Grenze für Wurzeln --------------------------------------------
+
+- id: TF-590
+  title: √1001 dezimal (Radikand über 1000)
+  keys: [2nd, x2, "1", "0", "0", "1", enter]
+  expect:
+    result: "31.63858404"
+  verified: geraet
+
+- id: TF-591
+  title: √2000 → 20√5 (Radikand nach dem Vereinfachen)
+  keys: [2nd, x2, "2", "0", "0", "0", enter]
+  expect:
+    result: "20√(5)"
+  verified: geraet
+
+# --- Serie 3: Anzeigeformate ------------------------------------------------
+
+- id: TF-592
+  title: FIX 0
+  keys: [mode, down, down, right, enter, clear, "1", div, "3", enter, "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "1", "2", enter, "0", dot, "0", "0", "0", "0", "1", "2", "3", "4", "5", enter, neg, "2", div, "3", enter]
+  expect:
+    screen: ["123456789012", "            1ᴇ11", "0.000012345    0", "⁻2/3          ⁻1"]
+  verified: geraet
+
+- id: TF-593
+  title: FIX 3
+  keys: [mode, down, down, right, right, right, right, enter, clear, "1", div, "3", enter, "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "1", "2", enter, "0", dot, "0", "0", "0", "0", "1", "2", "3", "4", "5", enter, neg, "2", div, "3", enter]
+  expect:
+    screen: ["        1.235ᴇ11", "0.000012345", "           0.000", "⁻2/3      ⁻0.667"]
+  verified: geraet
+
+- id: TF-594
+  title: SCI
+  keys: [mode, down, right, enter, clear, "1", div, "3", enter, "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "1", "2", enter, "0", dot, "0", "0", "0", "0", "1", "2", "3", "4", "5", enter, neg, "2", div, "3", enter]
+  expect:
+    screen: ["0.000012345", "       1.2345ᴇ⁻5", "⁻2/3", " ⁻6.666666667ᴇ⁻1"]
+  verified: geraet
+
+- id: TF-595
+  title: ENG
+  keys: [mode, down, right, right, enter, clear, "1", div, "3", enter, "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "1", "2", enter, "0", dot, "0", "0", "0", "0", "1", "2", "3", "4", "5", enter, neg, "2", div, "3", enter]
+  expect:
+    screen: ["0.000012345", "       12.345ᴇ⁻6", "⁻2/3", " ⁻666.6666667ᴇ⁻3"]
+  verified: geraet
+
+- id: TF-596
+  title: FIX 9 zeigt höchstens 10 Ziffern
+  keys: [mode, down, down, right, right, right, right, right, right, right, right, right, right, enter, clear, "1", "2", "3", "4", "5", dot, "6", "7", "8", enter]
+  expect:
+    result: "12345.67800"
+  verified: geraet
+
+- id: TF-597
+  title: FIX 9 bei 1 ÷ 3
+  setup: keep
+  keys: ["1", div, "3", enter]
+  expect:
+    result: "0.333333333"
+  verified: geraet
+
+# --- Serie 4: Grenzwerte ----------------------------------------------------
+
+- id: TF-598
+  title: 69!
+  keys: ["6", "9", fact, enter]
+  expect:
+    result: "1.711224524ᴇ98"
+  verified: geraet
+
+# --- Serie 6: [delete] an Vorlagen (B11) ------------------------------------
+
+- id: TF-599
+  title: delete am Anfang des Zählers löscht ein Zeichen
+  keys: [frac, "1", "2", down, "3", up, left, left, delete]
+  expect:
+    screen: ["2/3"]
+  verified: geraet
+
+- id: TF-600
+  title: delete hinter einer Potenz leert den Exponenten
+  keys: ["2", pow, "3", right, delete]
+  expect:
+    screen: ["2^□"]
+  verified: geraet
+  note: Gerät – das leere Kästchen bleibt, der Cursor steht darin.
+
+- id: TF-601
+  title: zweites delete entfernt die leere Potenz
+  setup: keep
+  keys: [delete]
+  expect:
+    screen: ["2"]
+  verified: geraet
+
+- id: TF-602
+  title: delete hinter einem Bruch leert den Nenner
+  keys: [frac, "1", down, "2", right, delete]
+  expect:
+    screen: ["1/□"]
+  verified: geraet
+
+# --- Serie 9: Statistik mit Häufigkeiten ------------------------------------
+
+- id: TF-603
+  title: 1-VAR STATS mit FREQ L2
+  phase: 4
+  keys: [data, "2", enter, "4", enter, "4", enter, "5", enter, "7", enter, "9", enter, right, "1", enter, "2", enter, "1", enter, "1", enter, "2", enter, "1", enter, 2nd, mode, 2nd, data, "2", down, right, right, down, enter]
+  expect:
+    view: statResults
+    screen: ["1-Var:L1,L2", "1:n=8", "2:Σx=42", "3:Σx²=256"]
+  verified: geraet
+
+# --- Serie 11: Tabelle ------------------------------------------------------
+
+- id: TF-604
+  title: f(x)=x², g(x)=2x, Start −2, Step 0.5
+  phase: 4
+  keys: [table, "1", clear, var, x2, enter, clear, "2", var, enter, neg, "2", enter, dot, "5", enter, enter, enter]
+  expect:
+    view: table
+    screen: ["x | f(x) | g(x)", "⁻2      |4       |⁻4", "⁻1.5    |2.25    |⁻3", "⁻1      |1       |⁻2", "x=⁻2"]
+  verified: geraet
+
+# --- Sitzung E, Runde 2: Trigonometrie und Wurzelsummen -----------------------
+
+- id: TF-605
+  title: tan(30) → √3/3
+  keys: [tan, "3", "0", rparen, enter]
+  expect:
+    result: "√(3)/3"
+  verified: geraet
+
+- id: TF-606
+  title: sin(15) → (√6−√2)/4
+  keys: [sin, "1", "5", rparen, enter]
+  expect:
+    result: "(√(6)−√(2))/4"
+  verified: geraet
+
+- id: TF-607
+  title: sin⁻¹(0.5) → 30
+  keys: [sin, sin, dot, "5", rparen, enter]
+  expect:
+    result: "30"
+  verified: geraet
+
+- id: TF-608
+  title: RADIAN sin⁻¹(1/2) → π/6
+  keys: [mode, right, enter, clear, sin, sin, frac, "1", down, "2", right, rparen, enter]
+  expect:
+    result: "π/6"
+  verified: geraet
+
+- id: TF-609
+  title: GRADIAN sin(50) → √2/2
+  keys: [mode, right, right, enter, clear, sin, "5", "0", rparen, enter]
+  expect:
+    result: "√(2)/2"
+  verified: geraet
+
+- id: TF-610
+  title: tan(15) → 2−√3
+  keys: [tan, "1", "5", rparen, enter]
+  expect:
+    result: "2−√(3)"
+  verified: geraet
+
+- id: TF-611
+  title: cos(75) → (√6−√2)/4
+  keys: [cos, "7", "5", rparen, enter]
+  expect:
+    result: "(√(6)−√(2))/4"
+  verified: geraet
+
+- id: TF-612
+  title: sin(18) dezimal
+  keys: [sin, "1", "8", rparen, enter]
+  expect:
+    result: "0.309016994"
+  verified: geraet
+
+- id: TF-613
+  title: √2 + √3 → √3+√2 (größere Wurzel zuerst)
+  keys: [2nd, x2, "2", right, add, 2nd, x2, "3", enter]
+  expect:
+    result: "√(3)+√(2)"
+  verified: geraet
+
+- id: TF-614
+  title: √3 + √2 → √3+√2
+  keys: [2nd, x2, "3", right, add, 2nd, x2, "2", enter]
+  expect:
+    result: "√(3)+√(2)"
+  verified: geraet
+
+- id: TF-615
+  title: √2 + 3√3 → 3√3+√2
+  keys: [2nd, x2, "2", right, add, "3", 2nd, x2, "3", enter]
+  expect:
+    result: "3√(3)+√(2)"
+  verified: geraet
+
+- id: TF-616
+  title: 3√2 + √3 → √3+3√2 (Reihenfolge nach dem Radikanden)
+  keys: ["3", 2nd, x2, "2", right, add, 2nd, x2, "3", enter]
+  expect:
+    result: "√(3)+3√(2)"
+  verified: geraet
+
+- id: TF-617
+  title: 3 + √2 → 3+√2
+  keys: ["3", add, 2nd, x2, "2", enter]
+  expect:
+    result: "3+√(2)"
+  verified: geraet
+
+- id: TF-618
+  title: √2 + 3 → 3+√2 (rationaler Teil zuerst)
+  keys: [2nd, x2, "2", right, add, "3", enter]
+  expect:
+    result: "3+√(2)"
+  verified: geraet
+
+- id: TF-619
+  title: √2 − √3 → ⁻√3+√2
+  keys: [2nd, x2, "2", right, sub, 2nd, x2, "3", enter]
+  expect:
+    result: "⁻√(3)+√(2)"
+  verified: geraet
+
+- id: TF-620
+  title: 1 + √2 + √3 dezimal (drei Glieder)
+  keys: ["1", add, 2nd, x2, "2", right, add, 2nd, x2, "3", enter]
+  expect:
+    result: "4.14626437"
+  verified: geraet
+
+- id: TF-621
+  title: √2 + √3 + √5 dezimal
+  keys: [2nd, x2, "2", right, add, 2nd, x2, "3", right, add, 2nd, x2, "5", enter]
+  expect:
+    result: "5.382332347"
+  verified: geraet
+
+# --- Sitzung E, Runde 2: Bearbeiten und Fehler --------------------------------
+
+- id: TF-622
+  title: delete vor einer Vorlage am Zeilenanfang bleibt ohne Wirkung
+  keys: [frac, "1", down, "2", right, add, "1", 2nd, left, delete]
+  expect:
+    screen: ["1/2+1"]
+    cursor: 0
+  verified: geraet
+
+- id: TF-623
+  title: 2nd enter rechnet wie enter
+  keys: ["1", 2nd, enter]
+  expect:
+    result: "1"
+  verified: geraet
+
+- id: TF-624
+  title: 2nd sin bewirkt nichts
+  keys: [2nd, sin]
+  expect:
+    screen: [""]
+    indicators: [DEG]
+  verified: geraet
+
+- id: TF-625
+  title: Fehlerbildschirm – ◄ und Ziffern ohne Wirkung
+  keys: ["1", "2", add, "1", div, "0", enter, left, "5"]
+  expect:
+    error: Division by 0
+  verified: geraet
+
+- id: TF-626
+  title: Zweites clear leert den Bildschirm
+  keys: ["1", add, "1", enter, clear, clear]
+  expect:
+    screen: ["", "", "", ""]
+  verified: geraet
+
+# --- Sitzung E, Gruppe 1 (Unterrichtsrelevantes) -------------------------------
+
+- id: TF-627
+  title: Bruch ÷ 2 bleibt exakt
+  keys: ["1", frac, "4", right, div, "2", enter]
+  expect:
+    result: "1/8"
+  verified: geraet
+
+- id: TF-628
+  title: 6 ÷ 4 dezimal
+  keys: ["6", div, "4", enter]
+  expect:
+    result: "1.5"
+  verified: geraet
+
+- id: TF-629
+  title: Bruch + Dezimalzahl dezimal
+  keys: ["1", frac, "3", right, add, "0", dot, "5", enter]
+  expect:
+    result: "0.833333333"
+  verified: geraet
+
+- id: TF-630
+  title: In die Potenz wird nur die 3 übernommen
+  keys: ["2", add, "3", pow, "2", enter]
+  expect:
+    result: "11"
+  verified: geraet
+
+- id: TF-631
+  title: Ziffer hinter dem Bruch multipliziert
+  keys: [frac, "1", down, "2", right, "3", enter]
+  expect:
+    result: "3/2"
+  verified: geraet
+
+- id: TF-632
+  title: ► verlässt den Exponenten
+  keys: ["2", pow, "3", right, "4", enter]
+  expect:
+    result: "32"
+  verified: geraet
+
+- id: TF-633
+  title: e□ dreimal – Zyklus von vorn
+  keys: [epow, epow, epow]
+  expect:
+    screen: ["e^□"]
+  verified: geraet
+
+- id: TF-634
+  title: π viermal – Zyklus von vorn
+  keys: [pi, pi, pi, pi]
+  expect:
+    screen: ["π"]
+  verified: geraet
+
+- id: TF-635
+  title: ! dreimal am Zeilenanfang
+  keys: [fact, fact, fact]
+  expect:
+    screen: ["ans!"]
+  verified: geraet
+
+- id: TF-636
+  title: sin fünfmal – Zyklus von vorn
+  keys: [sin, sin, sin, sin, sin]
+  expect:
+    screen: ["sin("]
+  verified: geraet
+
+- id: TF-637
+  title: ► beendet nur den Zyklus
+  keys: [sin, right, sin]
+  expect:
+    screen: ["sin(sin("]
+  verified: geraet
+
+- id: TF-638
+  title: Verlauf behält nach Moduswechsel seine Darstellung
+  keys: ["1", div, "3", enter, mode, down, down, right, right, right, enter, clear]
+  expect:
+    screen: ["1/3  0.333333333"]
+  verified: geraet
+
+- id: TF-639
+  title: Nach enter leuchten ▲ und ▼
+  keys: ["1", add, "1", enter]
+  expect:
+    indicators: [DEG, UP, DOWN]
+  verified: geraet
+
+- id: TF-640
+  title: ▲ wählt das Ergebnis – ▲ und ▼
+  setup: keep
+  keys: [up]
+  expect:
+    indicators: [DEG, UP, DOWN]
+  verified: geraet
+
+- id: TF-641
+  title: ▲ ganz oben – nur ▼
+  setup: keep
+  keys: [up]
+  expect:
+    indicators: [DEG, DOWN]
+  verified: geraet
+
+- id: TF-642
+  title: ▼ – ▲ und ▼
+  setup: keep
+  keys: [down]
+  expect:
+    indicators: [DEG, UP, DOWN]
+  verified: geraet
+
+- id: TF-643
+  title: ▼ zurück in die Eingabezeile – nur ▲
+  setup: keep
+  keys: [down]
+  expect:
+    indicators: [DEG, UP]
+  verified: geraet
+
+- id: TF-644
+  title: Wurzel am Zeilenanfang übernimmt kein ans
+  keys: ["5", enter, 2nd, x2]
+  expect:
+    screen: ["5              5", "√(□)"]
+  verified: geraet
+
+- id: TF-645
+  title: n-te Wurzel am Zeilenanfang – leerer Wurzelexponent
+  keys: [2nd, pow]
+  expect:
+    screen: ["□√(□)"]
+  verified: geraet
+
+- id: TF-646
+  title: clear nach Domain – Cursor auf der schließenden Klammer
+  keys: ["5", add, lnlog, "0", rparen, enter, clear]
+  expect:
+    view: home
+    cursor: 4
+  verified: geraet
+
+- id: TF-647
+  title: clear nach Overflow – Cursor am Zeilenende
+  keys: ["9", ee, "9", "9", mul, "1", "0", enter, clear]
+  expect:
+    view: home
+    cursor: 7
+  verified: geraet
+
+- id: TF-648
+  title: clear nach Division by 0 mitten in der Zeile – Cursor auf dem folgenden Operator
+  keys: ["1", div, "0", add, "5", enter, clear]
+  expect:
+    view: home
+    cursor: 3
+  verified: offen
+  note: Folgt aus der Regel „Stelle, die die Rechnung auslöst“ (Gerät, Sitzung E); nicht einzeln geprüft.

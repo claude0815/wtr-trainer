@@ -1,0 +1,921 @@
+/*
+ * WTR-Trainer – Gestaltung
+ *
+ * Gehäuse und Farben sind eigenständig gewählt (N-30): kein Herstellerlogo,
+ * kein nachgebautes Gehäusedesign. Tastenanordnung und Aufdrucke entsprechen
+ * dem Original, weil sie für die Bedienung nötig sind.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --page-bg: #11181c;
+  --panel-bg: #1a2328;
+  --panel-border: #2b373d;
+  --panel-text: #e8ecee;
+  --panel-muted: #a9b6bd;
+  --panel-link: #8fd0e2;
+
+  --housing: #1d3a44;
+  --housing-dark: #142a32;
+  --housing-edge: #0b1a20;
+  --brand: #9fc3cf;
+
+  --accent: #f2a33a;
+  --accent-text: #1b1e22;
+
+  --key-dark: #343b42;
+  --key-dark-hi: #444c54;
+  --key-dark-text: #f4f4f0;
+  --key-digit: #ece9e1;
+  --key-digit-hi: #ffffff;
+  --key-digit-text: #1b1e22;
+  --press-ring: rgb(255 255 255 / 0.6);
+
+  --lcd-frame: #0f1a1f;
+  --lcd-bg: #c3ccb4;
+
+  /* Seitenverhältnis Höhe/Breite des Gehäuses, für die Größenberechnung. */
+  --device-ratio: 1.98;
+  --page-pad: 12px;
+  --panel-w: clamp(260px, 26vw, 380px);
+  --gap: 24px;
+  --flash: #ffd166;
+  --zoom: 1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--page-bg);
+  color: var(--panel-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  /* T-20: kein Doppeltipp-Zoom, kein Klickverzug. */
+  touch-action: manipulation;
+}
+
+/* ---------- Seitenaufbau ---------- */
+
+.app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--page-pad);
+}
+
+.app__device {
+  flex: none;
+}
+
+/* ---------- Gehäuse ---------- */
+
+.device {
+  --device-w: min(
+    calc((100vh - 2 * var(--page-pad)) / var(--device-ratio)),
+    calc(100vw - 2 * var(--page-pad) - var(--panel-w) - var(--gap)),
+    560px
+  );
+  /* V-04: Zoom des Rechners; die Proportionen bleiben gleich. */
+  width: calc(max(300px, var(--device-w)) * var(--zoom));
+  container-type: inline-size;
+}
+
+@supports (height: 100dvh) {
+  .device {
+    --device-w: min(
+      calc((100dvh - 2 * var(--page-pad)) / var(--device-ratio)),
+      calc(100vw - 2 * var(--page-pad) - var(--panel-w) - var(--gap)),
+      560px
+    );
+  }
+}
+
+.device__body {
+  padding: 4cqi 5cqi 5cqi;
+  border-radius: 7cqi;
+  background: linear-gradient(170deg, var(--housing) 0%, var(--housing-dark) 100%);
+  box-shadow:
+    0 0 0 0.6cqi var(--housing-edge),
+    0 2cqi 5cqi rgb(0 0 0 / 0.45);
+}
+
+.device__brand {
+  margin-bottom: 2.4cqi;
+  color: var(--brand);
+  font-size: 3cqi;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.device__lcd-window {
+  margin-bottom: 4.5cqi;
+  padding: 2.6cqi;
+  border-radius: 2.6cqi;
+  background: var(--lcd-frame);
+  box-shadow: inset 0 0.5cqi 1.2cqi rgb(0 0 0 / 0.6);
+}
+
+/* ---------- LCD ---------- */
+
+.lcd__screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Punktmatrix 96 × 38 (src/lcd/geometry.ts) plus Rand. */
+  aspect-ratio: 100 / 42;
+  padding: 1.6cqi;
+  border-radius: 1cqi;
+  background: var(--lcd-bg);
+}
+
+.lcd__canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ---------- Tastenfeld ---------- */
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(9, 14.5cqi);
+  column-gap: 2.2cqi;
+  /* T-23: kein Scrollen, Markieren, Kontextmenü auf den Tasten. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0.9cqi;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key:focus {
+  outline: none;
+}
+
+.key__second {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 4.2cqi;
+  padding-bottom: 0.5cqi;
+  color: var(--accent);
+  font-size: 3.1cqi;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.key__cap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 8.9cqi;
+  border-radius: 2.2cqi;
+  background: var(--key-dark);
+  color: var(--key-dark-text);
+  font-size: 4.3cqi;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    0 0.8cqi 0 rgb(0 0 0 / 0.45),
+    inset 0 0.3cqi 0 rgb(255 255 255 / 0.12);
+  transition:
+    transform 40ms ease-out,
+    background-color 40ms ease-out;
+}
+
+.key--digit .key__cap {
+  background: var(--key-digit);
+  color: var(--key-digit-text);
+  font-size: 6cqi;
+}
+
+.key[data-key='div'] .key__cap,
+.key[data-key='mul'] .key__cap,
+.key[data-key='sub'] .key__cap,
+.key[data-key='add'] .key__cap {
+  font-size: 6.4cqi;
+}
+
+.key[data-key='lparen'] .key__cap,
+.key[data-key='rparen'] .key__cap {
+  font-size: 5.2cqi;
+}
+
+.key--accent .key__cap {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* T-21: sichtbares Drück-Feedback. */
+.key.is-pressed .key__cap {
+  transform: translateY(0.7cqi);
+  background: var(--key-dark-hi);
+  box-shadow:
+    0 0.1cqi 0 rgb(0 0 0 / 0.45),
+    0 0 0 0.6cqi var(--press-ring);
+}
+
+/* V-02: kurzes Aufleuchten der gedrückten Taste, gut sichtbar am Beamer. */
+.key.is-flash .key__cap {
+  box-shadow:
+    0 0.1cqi 0 rgb(0 0 0 / 0.45),
+    0 0 0 0.9cqi var(--flash);
+}
+
+.dpad__arrow.is-flash {
+  background: rgb(255 209 102 / 0.55);
+}
+
+.key--digit.is-pressed .key__cap {
+  background: var(--key-digit-hi);
+}
+
+.key--accent.is-pressed .key__cap {
+  background: #ffc067;
+}
+
+.key:focus-visible .key__cap {
+  box-shadow:
+    0 0.8cqi 0 rgb(0 0 0 / 0.45),
+    0 0 0 0.6cqi var(--panel-link);
+}
+
+/* ---------- Beschriftungen ---------- */
+
+.key__label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lbl-var {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 1.3em;
+  font-style: italic;
+}
+
+.lbl-sup {
+  display: inline-block;
+  font-size: 0.62em;
+  transform: translateY(-0.55em);
+}
+
+.lbl-box {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.72em;
+  border: max(1px, 0.09em) solid currentcolor;
+  border-radius: 0.06em;
+  vertical-align: middle;
+}
+
+.lbl-gap {
+  display: inline-block;
+  width: 0.35em;
+}
+
+.lbl-supsub {
+  display: inline-flex;
+  flex-direction: column;
+  margin-left: 0.05em;
+  font-size: 0.6em;
+  line-height: 1.05;
+}
+
+.lbl-supsub__up {
+  font-style: italic;
+}
+
+.lbl-supsub__down {
+  font-style: italic;
+}
+
+.lbl-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.lbl-stack__bar {
+  align-self: stretch;
+  height: max(1px, 0.09em);
+  margin: 0.08em 0;
+  background: currentcolor;
+}
+
+.lbl-stack .lbl-box {
+  width: 0.55em;
+  height: 0.55em;
+}
+
+.key__second .lbl-stack {
+  font-size: 0.62em;
+  line-height: 0.95;
+}
+
+.key__second .lbl-sup {
+  transform: translateY(-0.35em);
+}
+
+.lbl-2line {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.86em;
+  line-height: 1.05;
+}
+
+/* ---------- Steuerkreuz ---------- */
+
+.dpad-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-row: 1 / span 2;
+  grid-column: 4 / span 2;
+  min-width: 0;
+}
+
+.dpad {
+  position: relative;
+  width: min(100%, 27cqi);
+  aspect-ratio: 1;
+  border-radius: 3cqi;
+  background: radial-gradient(circle at 50% 45%, #3d454d 0%, var(--key-dark) 70%);
+  box-shadow:
+    0 0.8cqi 0 rgb(0 0 0 / 0.45),
+    inset 0 0.3cqi 0 rgb(255 255 255 / 0.12);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.dpad__arrow {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3cqi;
+  background: transparent;
+  color: var(--key-dark-text);
+  /* Das Steuerkreuz wertet den Berührungspunkt selbst aus (dpad.ts). */
+  pointer-events: none;
+  transition: background-color 40ms ease-out;
+}
+
+.dpad__arrow:focus {
+  outline: none;
+}
+
+.dpad__arrow--left {
+  clip-path: polygon(0 0, 50% 50%, 0 100%);
+}
+
+.dpad__arrow--up {
+  clip-path: polygon(0 0, 100% 0, 50% 50%);
+}
+
+.dpad__arrow--right {
+  clip-path: polygon(100% 0, 100% 100%, 50% 50%);
+}
+
+.dpad__arrow--down {
+  clip-path: polygon(0 100%, 100% 100%, 50% 50%);
+}
+
+.dpad__arrow::after {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 2cqi solid transparent;
+  content: '';
+}
+
+.dpad__arrow--left::after {
+  top: 50%;
+  left: 1.4cqi;
+  border-right-color: currentcolor;
+  border-left-width: 0;
+  transform: translateY(-50%);
+}
+
+.dpad__arrow--right::after {
+  top: 50%;
+  right: 1.4cqi;
+  border-left-color: currentcolor;
+  border-right-width: 0;
+  transform: translateY(-50%);
+}
+
+.dpad__arrow--up::after {
+  top: 1.4cqi;
+  left: 50%;
+  border-bottom-color: currentcolor;
+  border-top-width: 0;
+  transform: translateX(-50%);
+}
+
+.dpad__arrow--down::after {
+  bottom: 1.4cqi;
+  left: 50%;
+  border-top-color: currentcolor;
+  border-bottom-width: 0;
+  transform: translateX(-50%);
+}
+
+.dpad__arrow.is-pressed {
+  background: rgb(255 255 255 / 0.28);
+}
+
+.dpad__arrow:focus-visible {
+  background: rgb(143 208 226 / 0.35);
+}
+
+/* ---------- Seitenleiste (Chrome) ---------- */
+
+.panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 16px;
+  width: var(--panel-w);
+  /* Die Seite scrollt nicht (N-02); die Leiste scrollt bei Bedarf selbst. */
+  max-height: calc(100vh - 2 * var(--page-pad));
+  max-height: calc(100dvh - 2 * var(--page-pad));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.panel__title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.panel__subtitle {
+  margin: 4px 0 0;
+  color: var(--panel-muted);
+}
+
+.panel__card {
+  padding: 12px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: var(--panel-bg);
+}
+
+.panel__card p {
+  margin: 0 0 8px;
+}
+
+.panel__card p:last-child {
+  margin-bottom: 0;
+}
+
+.panel__heading {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.panel__key {
+  display: inline-block;
+  min-width: 3em;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #0d1316;
+  color: var(--accent);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 16px;
+}
+
+.panel__info summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.panel__info[open] summary {
+  margin-bottom: 8px;
+}
+
+.noscript {
+  padding: 24px;
+  text-align: center;
+}
+
+/* Hochformat und schmale Fenster: Seitenleiste unter dem Rechner (N-02). */
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  .app {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .device {
+    --device-w: min(calc((100vh - 2 * var(--page-pad)) / var(--device-ratio)), calc(100vw - 2 * var(--page-pad)), 560px);
+  }
+
+  @supports (height: 100dvh) {
+    .device {
+      --device-w: min(
+        calc((100dvh - 2 * var(--page-pad)) / var(--device-ratio)),
+        calc(100vw - 2 * var(--page-pad)),
+        560px
+      );
+    }
+  }
+
+  .panel {
+    width: min(100%, 560px);
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* ---------- Vorführhilfen (SPEC 6) ---------- */
+
+.panel__sections {
+  display: contents;
+}
+
+.panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.panel__label {
+  color: var(--panel-muted);
+}
+
+.panel__button,
+.panel__segment,
+.toolbar__button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: #24313a;
+  color: var(--panel-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.panel__button:hover,
+.panel__segment:hover,
+.toolbar__button:hover {
+  background: #2e3e48;
+}
+
+.panel__button:focus-visible,
+.panel__segment:focus-visible,
+.toolbar__button:focus-visible,
+.panel__select:focus-visible,
+.panel__check input:focus-visible {
+  outline: 2px solid var(--panel-link);
+  outline-offset: 2px;
+}
+
+.panel__button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.panel__button--square {
+  width: 36px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.panel__button--danger {
+  border-color: #7a3a32;
+  color: #ffb4a6;
+}
+
+.panel__segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.panel__segment[aria-pressed='true'],
+.toolbar__button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #3a3322;
+  color: #ffe2b3;
+}
+
+.panel__zoom {
+  min-width: 4.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel__select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: #24313a;
+  color: var(--panel-text);
+  font: inherit;
+}
+
+.panel__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.panel__check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.panel__file {
+  display: none;
+}
+
+.panel__status {
+  min-height: 1.45em;
+  margin: 8px 0 0;
+  color: var(--panel-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.panel__lastkey {
+  margin: 8px 0 0;
+  color: var(--panel-muted);
+  font-size: 14px;
+}
+
+/* V-01: Tastenprotokoll */
+.keylog {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 132px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.keylog__key {
+  padding: 3px 8px;
+  border: 1px solid #4a565d;
+  border-radius: 6px;
+  background: #2b3338;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.keylog__key--second {
+  border-color: #8a6a35;
+}
+
+.keylog__key--pending {
+  border-style: dashed;
+}
+
+.keylog__2nd {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.keylog__empty {
+  margin: 0;
+  color: var(--panel-muted);
+}
+
+/* Dialoge */
+.dialog {
+  max-width: min(92vw, 460px);
+  padding: 18px 20px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: var(--panel-bg);
+  color: var(--panel-text);
+}
+
+.dialog--wide {
+  max-width: min(94vw, 560px);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.dialog__text {
+  margin: 0 0 8px;
+}
+
+.dialog__textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: #0d1316;
+  color: var(--panel-text);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 16px;
+}
+
+.dialog__actions {
+  justify-content: flex-end;
+}
+
+.kbd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.kbd-table th,
+.kbd-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--panel-border);
+  text-align: left;
+}
+
+.kbd-cell {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
+
+/* ---------- Ansichten (V-03) ---------- */
+
+.app__stage {
+  display: none;
+}
+
+.toolbar {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: calc(100vw - 16px);
+  opacity: 0.35;
+  transition: opacity 150ms ease-out;
+}
+
+.toolbar:hover,
+.toolbar:focus-within {
+  opacity: 1;
+}
+
+.toolbar__button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.app:not([data-layout='standard']) .panel {
+  display: none;
+}
+
+.app:not([data-layout='standard']) .toolbar {
+  display: flex;
+}
+
+/* „Rechner groß“: Gerät füllt die Höhe. */
+.app[data-layout='device'] .device {
+  --device-w: min(calc((100vh - 2 * var(--page-pad)) / var(--device-ratio)), calc(100vw - 2 * var(--page-pad)));
+}
+
+@supports (height: 100dvh) {
+  .app[data-layout='device'] .device {
+    --device-w: min(calc((100dvh - 2 * var(--page-pad)) / var(--device-ratio)), calc(100vw - 2 * var(--page-pad)));
+  }
+}
+
+/* „LCD groß + Tastatur“ und „nur LCD“: große Anzeige auf der Bühne. */
+.app[data-layout='lcd-keys'] .app__stage,
+.app[data-layout='lcd'] .app__stage {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.lcd--stage {
+  width: 100%;
+}
+
+.lcd--stage .lcd__screen {
+  max-height: calc(100dvh - 2 * var(--page-pad));
+  margin: auto;
+  padding: 2.5cqi;
+  border-radius: 1.5cqi;
+}
+
+.lcd__canvas-stage {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.app[data-layout='lcd-keys'] .device__lcd-window {
+  display: none;
+}
+
+.app[data-layout='lcd-keys'] {
+  --device-ratio: 1.45;
+}
+
+.app[data-layout='lcd-keys'] .device {
+  --device-w: min(calc((100vh - 2 * var(--page-pad)) / var(--device-ratio)), 34vw);
+}
+
+@supports (height: 100dvh) {
+  .app[data-layout='lcd-keys'] .device {
+    --device-w: min(calc((100dvh - 2 * var(--page-pad)) / var(--device-ratio)), 34vw);
+  }
+}
+
+.app[data-layout='lcd'] .app__device {
+  display: none;
+}
+
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  .app[data-layout='lcd-keys'] .device {
+    --device-w: min(calc(100vw - 2 * var(--page-pad)), 560px);
+  }
+
+  .app[data-layout='lcd-keys'] .app__stage {
+    width: 100%;
+  }
+}
+
+/* D-07: Hochkontrast – auch der Rand der Anzeige wird weiß. */
+.app[data-contrast='high'] .lcd__screen {
+  background: #ffffff;
+}
+
+/* Nur für Screenreader sichtbar. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
