@@ -822,6 +822,16 @@ body {
   font-size: 13px;
 }
 
+.toolbar__link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.panel__info a {
+  color: var(--panel-link);
+}
+
 .app:not([data-layout='standard']) .panel {
   display: none;
 }

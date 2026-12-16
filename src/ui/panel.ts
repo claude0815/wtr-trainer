@@ -48,6 +48,18 @@ function button(label: string, onClick: () => void, className = 'panel__button')
   return element;
 }
 
+/** Impressum und Datenschutzhinweis liegen zentral auf der Startseite. */
+export const IMPRESSUM = 'https://svscoding.de/impressum/';
+export const DATENSCHUTZ = 'https://svscoding.de/datenschutz/';
+
+function legalLink(label: string, href: string): HTMLAnchorElement {
+  const element = h('a', 'toolbar__button toolbar__link', label);
+  element.href = href;
+  element.target = '_blank';
+  element.rel = 'noopener';
+  return element;
+}
+
 function checkbox(label: string, onChange: (on: boolean) => void): { row: HTMLLabelElement; input: HTMLInputElement } {
   const input = h('input');
   input.type = 'checkbox';
@@ -160,7 +172,15 @@ export function createPanel(actions: PanelActions): Panel {
     element.dataset['layout'] = layout.id;
     return element;
   });
-  const toolbar = h('nav', 'toolbar', ...toolbarLayouts, button('Vollbild', actions.fullscreen, 'toolbar__button'));
+  const toolbar = h(
+    'nav',
+    'toolbar',
+    ...toolbarLayouts,
+    button('Vollbild', actions.fullscreen, 'toolbar__button'),
+    // Ohne Seitenleiste sind die Hinweise nicht zu sehen; Impressum und Datenschutz bleiben mit einem Klick erreichbar.
+    legalLink('Impressum', IMPRESSUM),
+    legalLink('Datenschutz', DATENSCHUTZ),
+  );
   toolbar.setAttribute('aria-label', 'Ansicht');
 
   // --- Rückfrage und Textdialog ---

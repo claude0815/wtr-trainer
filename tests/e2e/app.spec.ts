@@ -308,6 +308,8 @@ test.describe('App', () => {
     await info.locator('summary').click();
     await expect(info).toContainText('speichert nur lokal');
     await expect(info).toContainText('kein zugelassenes Hilfsmittel für Prüfungen');
+    await expect(info.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://svscoding.de/impressum/');
+    await expect(info.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('href', 'https://svscoding.de/datenschutz/');
   });
 });
 
@@ -399,6 +401,9 @@ test.describe('Vorführhilfen (Phase 5)', () => {
     await page.locator('.toolbar').getByRole('button', { name: 'LCD groß + Tastatur' }).click();
     await expect(page.locator('.keypad')).toBeVisible();
     await expect(page.locator('.device__lcd-window')).toBeHidden();
+    // Ohne Seitenleiste: Impressum und Datenschutz direkt in der Leiste
+    await expect(page.locator('.toolbar').getByRole('link', { name: 'Impressum' })).toBeVisible();
+    await expect(page.locator('.toolbar').getByRole('link', { name: 'Datenschutz' })).toBeVisible();
     await page.locator('.toolbar').getByRole('button', { name: 'Rechner + Leiste' }).click();
     await expect(app).toHaveAttribute('data-layout', 'standard');
     const before = await page.locator('.device').boundingBox();

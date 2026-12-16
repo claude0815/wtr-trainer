@@ -101,13 +101,14 @@ Der Workflow `.github/workflows/deploy.yml` führt bei jedem Push Typecheck, Lin
 
 Einmalig im Repository einrichten: **Settings → Pages → Build and deployment → Source: GitHub Actions**. GitHub Pages für private Repositories setzt einen kostenpflichtigen GitHub-Plan voraus.
 
-Die App nutzt relative Pfade und läuft daher unter `https://<user>.github.io/<repo>/`. Bei Bedarf lässt sich der Basispfad beim Build setzen, z. B. `BASE_PATH=/<repo>/ npm run build`.
+Die App nutzt relative Pfade und läuft daher unter jeder Adresse, auch unter einer eigenen Subdomain. Bei Bedarf lässt sich der Basispfad beim Build setzen, z. B. `BASE_PATH=/<repo>/ npm run build`.
 
 ## Datenschutz und Rechtliches
 
 - Kein Login, kein Tracking, keine Cookies, keine externen Anfragen. Die Content-Security-Policy verbietet Netzwerkzugriffe zur Laufzeit.
 - Die App ist ein Lernwerkzeug und **kein zugelassenes Hilfsmittel für Prüfungen**.
 - Privates, nicht kommerzielles Projekt. Es besteht keine Verbindung zu einem Hersteller von Taschenrechnern.
+- Impressum und Datenschutzhinweis liegen zentral im Repo `startseite`. Die App verlinkt sie unter „Hinweise“ in der Seitenleiste und in der Leiste der Ansichten ohne Seitenleiste.
 - Gehäuse, Farben und Schrift sind eigenständig gestaltet. Handbuch und Fotos des Vorbild-Geräts liegen nur lokal unter `docs/reference/` (per `.gitignore` ausgeschlossen); sie dienen der Entwicklung und sind weder im Repository noch in der App (SPEC 1.3). Das Abgleich-Protokoll steht in `docs/abgleich.md`.
 
 ## Lizenz
